@@ -301,7 +301,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # -----------------------------------------------------------
     # AGF KOREA 2026 · 물판 계산기 (부스 2곳, 계산대·특전이 따로)
     # ① 부시로드 부스(Bushiroad EXPO): bushiroad.com 2026bushiroadexpo_korea_booth/special_kr
-    #    12/5(토) 아이바 아이나 사인회 추첨 = 1회 결제 2만원당 1회(최대 5회)
+    #    사인회 추첨(12/5 아이바 아이나 · 12/6 와타세 유즈키) = 1회 결제 2만원당 1회(최대 5회)
     # ② 아워 노트 부스(3홀 A34): @bangdreamon_KR 11/20 공지(방갤 6707676 원본)
     #    1회 결제 5만원 이상 → 밴드 투명 카드(1회 결제당 최대 5장), 품목별 최대 5개
     # box: 박스 가격(있으면 팩·박스 따로 담음)
@@ -363,9 +363,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             'imgs': [['굿즈 라인업 1', AS + 'bushi_goods1.jpg'], ['굿즈 라인업 2', AS + 'bushi_goods2.jpg']],
             'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지',
             'rules': [
-                '사인회 추첨은 <b>12/5(토) 당일 영수증</b>만 가능. 영수증 합산 불가.',
+                '사인회 추첨은 <b>그날 영수증</b>만 가능(토=아이바 아이나, 일=와타세 유즈키). 영수증 합산 불가.',
                 '당첨(빨간 카드)되면 그 자리에서 추첨 종료, 남은 기회는 사라짐.',
-                '사인회 12/5 16:45~ 부시로드 부스, 30명. 당첨 수량 소진 시 접수 마감.',
+                '사인회 각 16:45~ 부시로드 부스, 날마다 30명. 당첨 수량 소진 시 접수 마감.',
                 '사인은 부스가 준비한 색지에만, To. 이름은 영문 10자 이내.',
             ],
         },
@@ -1081,8 +1081,8 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
 
         let perks = '';
         if (agfCur === 'bushi') {
-            perks += agfPerk('아이바 아이나 사인회 추첨', Math.min(5, Math.floor(total / 20000)), 5, 20000, total,
-                '<b>12/5(토)만</b> · 1회 결제 2만원당 1회, 최대 5회', '회');
+            perks += agfPerk('사인회 추첨', Math.min(5, Math.floor(total / 20000)), 5, 20000, total,
+                '<b>12/5(토) 아이바 아이나 · 12/6(일) 와타세 유즈키</b><br>각 16:45~, 30명 · 1회 결제 2만원당 1회, 최대 5회', '회');
             perks += agfPerk('특제 아크릴 코스터', Math.min(2, Math.floor(total / 40000)), 2, 40000, total,
                 '1회 결제 4만원 이상 증정 · 결제당 최대 2개(전 5종 랜덤). 2개째 기준은 4만원당 1개로 계산', '개');
             perks += `<div class="ag-perk ${total ? 'hot' : ''}"><div class="pt"><span>특제 쇼핑백</span><b>${total ? 1 : 0}개</b></div>
@@ -1363,6 +1363,12 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             background: #fff; color: #d81b60; border: 1.5px solid #ffc1d9;
         }}
         .btn-super-main.btn-mini:hover {{ background: #fff2f7; }}
+        .ref-block {{ flex: 0 0 auto; margin-top: 16px; padding-top: 12px; border-top: 1px solid #eee; font-size: 0.78rem; }}
+        .ref-title {{ font-weight: 700; color: #999; margin-bottom: 6px; }}
+        .ref-row {{ display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; line-height: 1.5; }}
+        .ref-head {{ color: #aaa; min-width: 58px; }}
+        .ref-link {{ color: #777; text-decoration: underline; text-underline-offset: 2px; word-break: keep-all; }}
+        .ref-link:hover {{ color: #d81b60; }}
         .img-chip-row {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
         .img-chip-head {{ font-size: 0.75rem; font-weight: 700; color: #8a5a6e; margin-right: 2px; }}
         .img-chip {{
@@ -1756,46 +1762,52 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             goodsBtnHtml = `<button type="button" onclick="openCgModal()" class="btn-super-main" style="background:linear-gradient(135deg,#38b6ff,#b39bff 55%,#ff7fc4);">🛸 무겐다이 뮤타입 물판 · 사인회 추첨 계산기</button>`;
         }}
         if (evt.has_agf) {{
-            goodsBtnHtml = `<button type="button" onclick="openAgfModal()" class="btn-super-main" style="background:#6d4aff;">🧾 물판 계산기 · 부시로드 부스(사인회 추첨) / 아워 노트 부스</button>`;
+            goodsBtnHtml = `<button type="button" onclick="openAgfModal()" class="btn-super-main" style="background:#6d4aff;">🧾 물판 · 사인회 추첨 계산기</button>`;
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
         }}
         if (goodsBtnHtml) goodsBtnHtml = `<div class="goods-block">${{goodsBtnHtml}}</div>`;
 
-        // "공지 이미지 N" 류는 본 버튼이 아니라 곁다리이므로 따로 모아 작은 칩으로 한 줄에 깐다
-        const isImgLink = m => /^공지 이미지/.test(m.label || '');
-        const normalLinks = (evt.main_links || []).filter(m => !isImgLink(m));
-        const imgLinks = (evt.main_links || []).filter(isImgLink);
-        // 링크가 많은 행사는 버튼을 작게(btn-mini) — 안 그러면 버튼 벽이 된다
-        const manyLinks = normalLinks.length > 3;
+        // 링크 분류: 공식 페이지(위) / 출처·참고(맨 아래 — X 트윗·방갤 글·공지 이미지)
+        const linkKind = m => {{
+            const u = m.url || '', l = m.label || '';
+            if (/이미지/.test(l) || /pbs\.twimg\.com|\.(jpe?g|png|webp)(\?|$)/i.test(u)) return 'img';
+            if (/gall\.dcinside\.com/.test(u) || /방갤|갤러리/.test(l)) return 'gall';
+            if (/(^|\/\/)(x|twitter)\.com|fxtwitter|nitter/.test(u)) return 'x';
+            return 'main';
+        }};
+        const links = evt.main_links || [];
+        const mainLinks = links.filter(m => linkKind(m) === 'main');
+        const refLinks = links.filter(m => linkKind(m) !== 'main');
         let ticketHtml = (evt.ticket_links || []).map(m => {{
-            const label = m.label ? `🎟️ ${{esc(m.label)}} 예매하러 가기` : '🎟️ 예매하러 가기';
+            const label = m.label ? `🎟️ ${{esc(m.label)}} 예매` : '🎟️ 예매하러 가기';
             return `<a href="${{safeUrl(m.url)}}" ${{EXT}} class="btn btn-super-main btn-ticket">${{label}}</a>`;
         }}).join('');
-        let mainLinkHtml = normalLinks.map(m => {{
-            const label = m.label ? `👉 ${{esc(m.label)}}` : '👉 통합 정보 확인하기';
-            const mini = manyLinks ? ' btn-mini' : '';
-            return `<a href="${{safeUrl(m.url)}}" ${{EXT}} class="btn btn-super-main${{mini}}">${{label}}</a>`;
-        }}).join('');
-        if (imgLinks.length) {{
-            mainLinkHtml += `<div class="img-chip-row">`
-                + `<span class="img-chip-head">🖼 공식 공지 원본 이미지</span>`
-                + imgLinks.map((m, i) => {{
-                    const n = (m.label.match(/\d+/) || [i + 1])[0];
-                    return `<a href="${{safeUrl(m.url)}}" ${{EXT}} class="img-chip" title="${{esc(m.label)}} 원본 열기 (X 로그인 불필요)">${{esc(n)}}번째</a>`;
-                }}).join('') + `</div>`;
-        }}
+        // 공식 페이지가 1개뿐이면 큰 버튼, 여러 개면 작은 줄 버튼
+        let mainLinkHtml = mainLinks.length === 1 && !ticketHtml
+            ? `<a href="${{safeUrl(mainLinks[0].url)}}" ${{EXT}} class="btn btn-super-main">👉 ${{esc(mainLinks[0].label || '공식 안내 보기')}}</a>`
+            : mainLinks.map(m => `<a href="${{safeUrl(m.url)}}" ${{EXT}} class="btn btn-super-main btn-mini">${{esc(m.label || '공식 안내 보기')}} <span aria-hidden="true">➚</span></a>`).join('');
         const linkBlock = (ticketHtml || mainLinkHtml) ? `<div class="link-block">${{ticketHtml}}${{mainLinkHtml}}</div>` : '';
+        const refGroup = (k, head) => {{
+            const arr = refLinks.filter(m => linkKind(m) === k);
+            if (!arr.length) return '';
+            return `<div class="ref-row"><span class="ref-head">${{head}}</span>` + arr.map((m, i) =>
+                `<a href="${{safeUrl(m.url)}}" ${{EXT}} class="ref-link">${{esc(m.label || (head + ' ' + (i + 1)))}}</a>`).join('') + `</div>`;
+        }};
+        const refBlock = refLinks.length
+            ? `<div class="ref-block"><div class="ref-title">출처 · 참고</div>${{refGroup('x', '공식 X')}}${{refGroup('img', '공지 이미지')}}${{refGroup('gall', '방갤')}}</div>`
+            : '';
 
         const dateTxt = evt.start === evt.end ? evt.start : `${{evt.start}} ~ ${{evt.end}}`;
         panel.innerHTML = `
             <div class="panel-header">${{esc(evt.title)}}</div>
             <div class="panel-meta">🗓️ ${{esc(dateTxt)}}<br>📍 ${{esc(evt.location_text)}}</div>
-            ${{linkBlock}}
             ${{goodsBtnHtml}}
+            ${{linkBlock}}
             ${{noteHtml}}
             ${{btnsHtml}}
+            ${{refBlock}}
         `;
         panel.scrollTop = 0;
 
