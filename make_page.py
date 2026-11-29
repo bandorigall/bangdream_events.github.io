@@ -134,7 +134,9 @@ def build_events_data(csv_filename):
             # (사설 부스 행은 공식 굿즈 데이터와 무관하므로 '아워 노트' 조건으로 배제)
             'has_cw': ('코믹월드 335' in title and '아워 노트' in title),
             # 카드 게임 페스티벌 2026 in KOREA — 무겐다이 뮤타입 물판/추첨 계산기
-            'has_cgf': ('카드 게임 페스티벌' in title)
+            'has_cgf': ('카드 게임 페스티벌' in title),
+            # AGF KOREA 2026 — 부시로드 부스(사인회 추첨) / 아워 노트 부스 물판 계산기
+            'has_agf': ('AGF KOREA 2026' in title)
         })
 
     return events_data
@@ -296,6 +298,91 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     }
     cgf_json = json.dumps({'goods': cgf_goods, 'info': cgf_info}, ensure_ascii=False)
 
+    # -----------------------------------------------------------
+    # AGF KOREA 2026 · 물판 계산기 (부스 2곳, 계산대·특전이 따로)
+    # ① 부시로드 부스(Bushiroad EXPO): bushiroad.com 2026bushiroadexpo_korea_booth/special_kr
+    #    12/5(토) 아이바 아이나 사인회 추첨 = 1회 결제 2만원당 1회(최대 5회)
+    # ② 아워 노트 부스(3홀 A34): @bangdreamon_KR 11/20 공지(방갤 6707676 원본)
+    #    1회 결제 5만원 이상 → 밴드 투명 카드(1회 결제당 최대 5장), 품목별 최대 5개
+    # box: 박스 가격(있으면 팩·박스 따로 담음)
+    # -----------------------------------------------------------
+    AT = 'assets/agf2026/thumb/'
+    AS = 'assets/agf2026/source/'
+    def ag(i, g, n, p, box=None, src='bushi_goods1.jpg', note=''):
+        d = {'id': i, 'group': g, 'name': n, 'price': p, 'thumb': AT + i + '.jpg', 'full': AS + src}
+        if box: d['box'] = box
+        if note: d['note'] = note
+        return d
+    KD, MG, ON = '키다니 사장 66th birthday', '무겐다이 뮤타입 · all the world ver.', '아워 노트'
+    agf_bushi = [
+        ag('kd_plush', KD, '인형 키링', 27000),
+        ag('kd_stand', KD, '아크릴 스탠드', 20500, note='3종'),
+        ag('kd_clip', KD, '앞머리 클립핀', 9500),
+        ag('kd_keyholder', KD, '키홀더', 9500),
+        ag('kd_split', KD, '분리형 키홀더', 9500),
+        ag('kd_badgeset', KD, '캔뱃지 세트', 19500),
+        ag('mg_diorama', MG, '디오라마 아크릴 스탠드', 27000),
+        ag('mg_pouch', MG, '파우치', 21500),
+        ag('mg_stand', MG, '아크릴 스탠드', 21500, note='5종'),
+        ag('mg_sns', MG, 'SNS 스타일 아크릴 키홀더', 14000, note='5종'),
+        ag('mg_clearfile', MG, '클리어파일', 7000),
+        ag('mg_block', MG, '트레이딩 아크릴 블록', 12500, 62500),
+        ag('mg_bigholo', MG, '트레이딩 빅 홀로그램 캔뱃지', 9500, 47500, 'bushi_goods2.jpg'),
+        ag('mg_square', MG, '트레이딩 사각 홀로그램 캔뱃지', 7000, 35000, 'bushi_goods2.jpg'),
+        ag('mg_badge', MG, '트레이딩 캔뱃지', 7000, 70000, 'bushi_goods2.jpg'),
+        ag('mg_ticket', MG, '트레이딩 티켓형 카드', 7000, 70000, 'bushi_goods2.jpg'),
+        ag('mg_bromide', MG, '트레이딩 브로마이드', 5000, 50000, 'bushi_goods2.jpg'),
+        ag('on_panel', ON, '아크릴 패널', 32500, src='bushi_goods2.jpg'),
+        ag('on_stand', ON, '아크릴 스탠드', 21000, src='bushi_goods2.jpg', note='5종'),
+        ag('on_keyholder', ON, '아크릴 키홀더', 10500, src='bushi_goods2.jpg', note='5종'),
+        ag('on_namebadge', ON, '아크릴 네임 뱃지', 10000, src='bushi_goods2.jpg', note='5종'),
+        ag('on_clearfile', ON, '클리어 파일', 10000, src='bushi_goods2.jpg'),
+        ag('on_block', ON, '트레이딩 아크릴 블록', 7000, 35000, 'bushi_goods2.jpg'),
+        ag('on_shikishi', ON, '트레이딩 미니 클리어 색지', 10500, 52500, 'bushi_goods2.jpg'),
+        ag('on_holobadge', ON, '트레이딩 홀로그램 캔뱃지', 7000, 70000, 'bushi_goods2.jpg'),
+    ]
+    OG = 'ournotes_goods.jpg'
+    agf_ournotes = [
+        ag('onb_bigbadge', '배지 · 케이스', '특대 배지 vol.1', 9900, src=OG, note='5종 · 지름 약 15cm'),
+        ag('onb_cardcase', '배지 · 케이스', '카드 케이스 vol.1', 11900, src=OG, note='5종'),
+        ag('onb_live1', '트레이딩 캔뱃지 (랜덤)', '라이브 의상 VER. VOL.1', 6500, src=OG, note='10종'),
+        ag('onb_live2', '트레이딩 캔뱃지 (랜덤)', '라이브 의상 VER. VOL.2', 6500, src=OG, note='15종'),
+        ag('onb_kv1', '트레이딩 캔뱃지 (랜덤)', '키 비주얼 VER. VOL.1', 6500, src=OG, note='12종'),
+        ag('onb_kv2', '트레이딩 캔뱃지 (랜덤)', '키 비주얼 VER. VOL.2', 6500, src=OG, note='12종'),
+        ag('onb_p_mygo', '비닐 파우치 라이브 의상', 'MyGO!!!!!', 20500, src=OG),
+        ag('onb_p_ave', '비닐 파우치 라이브 의상', 'Ave Mujica', 20500, src=OG),
+        ag('onb_p_mgd', '비닐 파우치 라이브 의상', '무겐다이 뮤타입', 20500, src=OG),
+        ag('onb_p_mill', '비닐 파우치 라이브 의상', 'millsage', 20500, src=OG),
+        ag('onb_p_dumb', '비닐 파우치 라이브 의상', '일가 Dumb Rock!', 20500, src=OG),
+        ag('onb_tote', '가방', '메쉬 라인 토트백', 38000, src=OG),
+    ]
+    agf_json = json.dumps({
+        'bushi': {
+            'label': '부시로드 부스', 'place': 'Bushiroad EXPO 부스 · 상품 판매 구역',
+            'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bushi, 'limit': 0,
+            'imgs': [['굿즈 라인업 1', AS + 'bushi_goods1.jpg'], ['굿즈 라인업 2', AS + 'bushi_goods2.jpg']],
+            'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지',
+            'rules': [
+                '사인회 추첨은 <b>12/5(토) 당일 영수증</b>만 가능. 영수증 합산 불가.',
+                '당첨(빨간 카드)되면 그 자리에서 추첨 종료, 남은 기회는 사라짐.',
+                '사인회 12/5 16:45~ 부시로드 부스, 30명. 당첨 수량 소진 시 접수 마감.',
+                '사인은 부스가 준비한 색지에만, To. 이름은 영문 10자 이내.',
+            ],
+        },
+        'ournotes': {
+            'label': '아워 노트 부스', 'place': '3홀 A34',
+            'date': '12/4(금) ~ 12/6(일)', 'goods': agf_ournotes, 'limit': 5,
+            'imgs': [['현장 굿즈 판매 공지', AS + OG]],
+            'src': '공식 X @bangdreamon_KR 11/20 AGF 부스 공지',
+            'rules': [
+                '1인 1회 대기 기준 <b>품목별 최대 5개</b>.',
+                '투명 카드는 총 600장 한정, 소진 시 종료.',
+                '부스를 벗어나면 교환·환불 불가. 결제 후 바로 상태 확인.',
+                '실제 디자인은 감수 중이라 이미지와 다를 수 있음.',
+            ],
+        },
+    }, ensure_ascii=False)
+
     # 추가 CSS (일반 문자열 → 중괄호 그대로 사용)
     extra_css = """
         /* ===== 굿즈 계산기 모달 ===== */
@@ -368,6 +455,67 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         .cg-rules { margin-top:12px; font-size:0.73rem; color:#666; line-height:1.55; }
         .cg-rules li { margin-bottom:3px; }
         .cg-src { margin-top:9px; font-size:0.7rem; color:#666; }
+        /* AGF 2026 물판 계산기 — 흰 바탕 + 강조색 하나(--ag) */
+        #agf-modal { --ag:#6d4aff; --ag-soft:#f3f0ff; --line:#ececf1; --mute:#8a8a96; }
+        #agf-modal[data-tab=ournotes] { --ag:#d6408f; --ag-soft:#fdf0f6; }
+        .ag-box { width:min(900px,100%); }
+        .ag-head { display:flex; align-items:center; gap:10px; padding:14px 14px 0 20px; }
+        .ag-title { font-weight:800; font-size:1.05rem; flex:1; }
+        .ag-close { width:40px; height:40px; border:none; background:#f4f4f7; border-radius:50%; font-size:1rem; cursor:pointer; color:#444; }
+        .ag-tabs { display:flex; gap:4px; margin:12px 20px 0; padding:4px; background:#f4f4f7; border-radius:12px; }
+        .ag-tab { flex:1; border:none; background:none; padding:10px 8px; border-radius:9px; font-weight:700; font-size:0.9rem; color:#666; cursor:pointer; }
+        .ag-tab[aria-selected=true] { background:#fff; color:var(--ag); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+        .ag-meta { display:flex; flex-wrap:wrap; gap:4px 12px; padding:10px 20px 12px; font-size:0.78rem; color:var(--mute); border-bottom:1px solid var(--line); }
+        .ag-meta a { color:var(--ag); cursor:zoom-in; text-decoration:underline; text-underline-offset:2px; }
+        .ag-list { flex:1.35; overflow-y:auto; padding:4px 20px 16px; }
+        .ag-grp { font-size:0.74rem; font-weight:800; color:var(--mute); letter-spacing:0.02em; margin:16px 0 4px; }
+        .ag-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); }
+        .ag-row img { width:52px; height:52px; border-radius:10px; object-fit:cover; background:#f6f6f8; cursor:zoom-in; flex-shrink:0; }
+        .ag-row .tx { flex:1; min-width:0; }
+        .ag-row .nm { font-size:0.88rem; font-weight:600; word-break:keep-all; }
+        .ag-row .nt { font-size:0.72rem; color:var(--mute); margin-left:4px; font-weight:400; }
+        .ag-opt { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+        .ag-opt .pr { font-size:0.8rem; color:#555; }
+        .ag-opt .pr small { color:var(--mute); margin-right:4px; }
+        .ag-step { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; overflow:hidden; flex-shrink:0; }
+        .ag-step button { width:34px; height:32px; border:none; background:#fff; font-size:1rem; cursor:pointer; color:#333; }
+        .ag-step button:disabled { color:#ccc; cursor:default; }
+        .ag-step b { min-width:22px; text-align:center; font-size:0.85rem; }
+        .ag-step.on { border-color:var(--ag); }
+        .ag-step.on b { color:var(--ag); }
+        .ag-sum { flex:1; overflow-y:auto; padding:16px 20px; background:#fafafb; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
+        .ag-total { display:flex; align-items:baseline; justify-content:space-between; }
+        .ag-total span { font-size:0.82rem; color:var(--mute); }
+        .ag-total b { font-size:1.5rem; font-weight:900; }
+        .ag-items { font-size:0.8rem; color:#555; max-height:180px; overflow-y:auto; }
+        .ag-items div { display:flex; justify-content:space-between; gap:8px; padding:3px 0; }
+        .ag-items .x { color:var(--mute); }
+        .ag-empty { font-size:0.8rem; color:var(--mute); text-align:center; padding:14px 0; }
+        .ag-perk { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; }
+        .ag-perk.hot { border-color:var(--ag); background:var(--ag-soft); }
+        .ag-perk .pt { display:flex; justify-content:space-between; align-items:baseline; font-size:0.85rem; font-weight:700; }
+        .ag-perk .pt b { font-size:1.25rem; color:var(--ag); }
+        .ag-perk .pd { font-size:0.74rem; color:var(--mute); margin-top:4px; word-break:keep-all; line-height:1.45; }
+        .ag-perk .pd b { color:#333; }
+        .ag-bar { height:6px; border-radius:999px; background:#ececf1; overflow:hidden; margin-top:8px; }
+        .ag-bar i { display:block; height:100%; background:var(--ag); transition:width .2s; }
+        .ag-warn { font-size:0.76rem; color:#c25400; }
+        .ag-sum details { font-size:0.74rem; color:#666; }
+        .ag-sum summary { cursor:pointer; font-weight:700; color:#555; }
+        .ag-sum details ul { padding-left:16px; margin:6px 0 0; line-height:1.55; }
+        .ag-reset { align-self:flex-start; border:none; background:none; color:var(--mute); font-size:0.75rem; text-decoration:underline; cursor:pointer; padding:0; }
+        .ag-bottom { display:none; }
+        @media (max-width:680px) {
+            .ag-head { padding:10px 10px 0 16px; }
+            .ag-tabs { margin:10px 16px 0; }
+            .ag-meta { padding:8px 16px 10px; }
+            .ag-list { padding:0 16px 12px; flex:none; overflow:visible; }
+            .ag-sum { flex:none; overflow:visible; }
+            .ag-sum { border-left:none; border-top:1px solid var(--line); padding:14px 16px 70px; }
+            .ag-bottom { display:flex; position:sticky; bottom:0; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; background:#fff; border-top:1px solid var(--line); font-size:0.85rem; }
+            .ag-bottom b { color:var(--ag); }
+            .ag-bottom button { border:none; background:var(--ag); color:#fff; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
+        }
 
         /* ===== 코믹월드 335 부스 가이드 ===== */
         .cw-header { background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1); }
@@ -466,6 +614,24 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     </div>
   </div>
 </div>
+<div id="agf-modal" class="gm-overlay" role="dialog" aria-modal="true" aria-labelledby="agf-modal-title" data-tab="bushi" onclick="if(event.target===this)closeAgfModal()">
+  <div class="gm-box ag-box">
+    <div class="ag-head">
+      <span class="ag-title" id="agf-modal-title">AGF 2026 물판 계산기</span>
+      <button type="button" class="ag-close" aria-label="닫기" onclick="closeAgfModal()">✕</button>
+    </div>
+    <div class="ag-tabs" role="tablist">
+      <button type="button" class="ag-tab" role="tab" data-t="bushi" onclick="agfTab('bushi')">부시로드 부스 · 사인회</button>
+      <button type="button" class="ag-tab" role="tab" data-t="ournotes" onclick="agfTab('ournotes')">아워 노트 부스</button>
+    </div>
+    <div class="ag-meta" id="agf-meta"></div>
+    <div class="gm-body" id="agf-body">
+      <div class="ag-list" id="agf-list"></div>
+      <div class="ag-sum" id="agf-sum"></div>
+      <div class="ag-bottom" id="agf-bottom"></div>
+    </div>
+  </div>
+</div>
 <div id="gm-lightbox" class="gm-lightbox" role="dialog" aria-modal="true" aria-label="원본 이미지 (클릭하거나 ESC로 닫기)" tabindex="-1" onclick="closeLightbox()"><img id="gm-lightbox-img" alt="원본 이미지"></div>
 """
 
@@ -560,7 +726,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
 
     // ---- 모달 공통: 열기/닫기, 포커스, 배경 스크롤 잠금, ESC ----
     let lastFocus = null, lbFocus = null;
-    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal'];
+    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal'];
     function syncBodyLock() {
         const anyOpen = OVERLAYS.concat(['gm-lightbox']).some(id => document.getElementById(id).style.display === 'flex');
         document.body.classList.toggle('modal-open', anyOpen);
@@ -832,6 +998,118 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         </div>`;
     }
     """
+    # ---- AGF KOREA 2026 물판 계산기 JS (탭 2개, 장바구니도 따로) ----
+    goods_js += """
+    const AGF = __AGF_DATA__;
+    const agfCart = { bushi: {}, ournotes: {} };
+    let agfCur = 'bushi';
+
+    function openAgfModal() { agfTab(agfCur); openOverlay('agf-modal'); }
+    function closeAgfModal() { closeOverlay('agf-modal'); }
+
+    function agfTab(t) {
+        agfCur = t;
+        const D = AGF[t];
+        document.getElementById('agf-modal').dataset.tab = t;
+        document.querySelectorAll('#agf-modal .ag-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+        document.getElementById('agf-meta').innerHTML =
+            `<span>📍 ${esc(D.place)}</span><span>${esc(D.date)}</span>` +
+            D.imgs.map(([l, u]) => `<a data-lb="${esc(u)}" tabindex="0" role="button">${esc(l)}</a>`).join('');
+        let grp = '';
+        document.getElementById('agf-list').innerHTML = D.goods.map(g => {
+            const head = g.group !== grp ? `<div class="ag-grp">${esc(grp = g.group)}</div>` : '';
+            const opt = (key, label, price) => `<div class="ag-opt">
+                    <span class="pr">${label ? `<small>${label}</small>` : ''}${price.toLocaleString()}원</span>
+                    <span class="ag-step" id="ags-${key}">
+                        <button type="button" aria-label="빼기" onclick="agfQty('${key}',-1)">−</button><b>0</b><button type="button" aria-label="더하기" onclick="agfQty('${key}',1)">＋</button>
+                    </span></div>`;
+            return `${head}<div class="ag-row">
+                <img src="${esc(g.thumb)}" data-lb="${esc(g.full)}" tabindex="0" role="button" alt="${esc(g.name)}" loading="lazy">
+                <div class="tx">
+                    <div class="nm">${esc(g.name)}${g.note ? `<span class="nt">${esc(g.note)}</span>` : ''}</div>
+                    ${opt(g.id, g.box ? '팩' : '', g.price)}${g.box ? opt(g.id + '__box', '박스', g.box) : ''}
+                </div></div>`;
+        }).join('');
+        renderAgf();
+        document.getElementById('agf-body').scrollTop = 0;
+        document.getElementById('agf-list').scrollTop = 0;
+    }
+
+    function agfItem(key) {
+        const box = key.endsWith('__box'), id = box ? key.slice(0, -5) : key;
+        const g = AGF[agfCur].goods.find(x => x.id === id);
+        return { g, box, price: box ? g.box : g.price, name: g.name + (box ? ' (박스)' : '') };
+    }
+    function agfQty(key, d) {
+        const c = agfCart[agfCur], lim = AGF[agfCur].limit;
+        const n = Math.max(0, (c[key] || 0) + d);
+        if (lim && n > lim) return;
+        if (n) c[key] = n; else delete c[key];
+        renderAgf();
+    }
+    function agfReset() { agfCart[agfCur] = {}; renderAgf(); }
+
+    // 결제 1회분 기준 특전 카드
+    function agfPerk(title, got, max, per, total, desc, unit) {
+        const raw = Math.floor(total / per);
+        const rest = total % per;
+        const full = raw >= max;
+        const pct = full ? 100 : Math.round(rest / per * 100);
+        const next = total === 0 ? `${per.toLocaleString()}원마다 ${unit} 1`
+            : full ? `결제 1회 최대치${raw > max ? ` · 나눠 결제하면 최대 <b>${raw}${unit}</b>` : ''}`
+            : `다음까지 <b>${(per - rest).toLocaleString()}원</b>`;
+        return `<div class="ag-perk ${got ? 'hot' : ''}">
+            <div class="pt"><span>${title}</span><b>${got}${unit}</b></div>
+            <div class="ag-bar"><i style="width:${pct}%"></i></div>
+            <div class="pd">${next}</div>
+            <div class="pd">${desc}</div></div>`;
+    }
+
+    function renderAgf() {
+        const D = AGF[agfCur], c = agfCart[agfCur], keys = Object.keys(c);
+        const total = keys.reduce((s, k) => s + agfItem(k).price * c[k], 0);
+        const count = keys.reduce((s, k) => s + c[k], 0);
+        D.goods.forEach(g => [g.id, g.id + '__box'].forEach(k => {
+            const el = document.getElementById('ags-' + k);
+            if (!el) return;
+            const n = c[k] || 0;
+            el.querySelector('b').textContent = n;
+            el.classList.toggle('on', n > 0);
+            el.children[0].disabled = n === 0;
+            el.children[2].disabled = !!(D.limit && n >= D.limit);
+        }));
+
+        let perks = '';
+        if (agfCur === 'bushi') {
+            perks += agfPerk('아이바 아이나 사인회 추첨', Math.min(5, Math.floor(total / 20000)), 5, 20000, total,
+                '<b>12/5(토)만</b> · 1회 결제 2만원당 1회, 최대 5회', '회');
+            perks += agfPerk('특제 아크릴 코스터', Math.min(2, Math.floor(total / 40000)), 2, 40000, total,
+                '1회 결제 4만원 이상 증정 · 결제당 최대 2개(전 5종 랜덤). 2개째 기준은 4만원당 1개로 계산', '개');
+            perks += `<div class="ag-perk ${total ? 'hot' : ''}"><div class="pt"><span>특제 쇼핑백</span><b>${total ? 1 : 0}개</b></div>
+                <div class="pd">결제 1회당 1개</div></div>`;
+        } else {
+            perks += agfPerk('밴드 투명 카드 VOL.1', Math.min(5, Math.floor(total / 50000)), 5, 50000, total,
+                '1회 결제 5만원 이상 증정 · 결제당 최대 5장(전 5종 랜덤, 600장 한정). 5만원당 1장으로 계산', '장');
+        }
+        const lines = keys.length
+            ? `<div class="ag-items">${keys.map(k => { const it = agfItem(k);
+                return `<div><span>${esc(it.name)} <span class="x">×${c[k]}</span></span><span>${(it.price * c[k]).toLocaleString()}원</span></div>`; }).join('')}</div>`
+            : '<div class="ag-empty">＋ 를 눌러 담아보세요</div>';
+        const warn = D.limit && keys.some(k => c[k] >= D.limit) ? `<div class="ag-warn">품목별 최대 ${D.limit}개까지 구매 가능</div>` : '';
+
+        document.getElementById('agf-sum').innerHTML = `
+            <div class="ag-total"><span>${count}점</span><b>${total.toLocaleString()}원</b></div>
+            ${lines}${warn}${perks}
+            ${keys.length ? '<button type="button" class="ag-reset" onclick="agfReset()">비우기</button>' : ''}
+            <details><summary>구매 규칙</summary><ul>${D.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+            <div style="margin-top:6px;color:#999;">출처: ${esc(D.src)}</div></details>`;
+        const main = agfCur === 'bushi' ? `추첨 ${Math.min(5, Math.floor(total / 20000))}회` : `카드 ${Math.min(5, Math.floor(total / 50000))}장`;
+        document.getElementById('agf-bottom').innerHTML =
+            `<span><b>${total.toLocaleString()}원</b> · ${main}</span>
+             <button type="button" onclick="document.getElementById('agf-sum').scrollIntoView({behavior:'smooth'})">합계 보기</button>`;
+    }
+    """
+    goods_js = goods_js.replace('__AGF_DATA__', agf_json)
     goods_js = goods_js.replace('__CW_DATA__', cw_json)
     goods_js = goods_js.replace('__CG_DATA__', cgf_json)
     goods_js = goods_js.replace('__CAFE_GOODS__', cafe_goods_json)
@@ -1476,6 +1754,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             : '';
         if (evt.has_cgf) {{
             goodsBtnHtml = `<button type="button" onclick="openCgModal()" class="btn-super-main" style="background:linear-gradient(135deg,#38b6ff,#b39bff 55%,#ff7fc4);">🛸 무겐다이 뮤타입 물판 · 사인회 추첨 계산기</button>`;
+        }}
+        if (evt.has_agf) {{
+            goodsBtnHtml = `<button type="button" onclick="openAgfModal()" class="btn-super-main" style="background:#6d4aff;">🧾 물판 계산기 · 부시로드 부스(사인회 추첨) / 아워 노트 부스</button>`;
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
