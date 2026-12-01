@@ -463,7 +463,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     ]
     agf_json = json.dumps({
         'bushi': {
-            'label': '부시로드 부스', 'place': 'Bushiroad EXPO 부스 · 상품 판매 구역',
+            'label': '부시로드 부스', 'place': 'D02 · Bushiroad EXPO 부스',
             'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bushi, 'limit': 0,
             'imgs': [['굿즈 라인업 1', AS + 'bushi_goods1.jpg'], ['굿즈 라인업 2', AS + 'bushi_goods2.jpg']],
             'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지',
@@ -475,7 +475,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             ],
         },
         'ournotes': {
-            'label': '아워 노트 부스', 'place': '3홀 A34',
+            'label': '아워 노트 부스', 'place': 'A34 · 3홀 아워 노트 부스',
             'date': '12/4(금) ~ 12/6(일)', 'goods': agf_ournotes, 'limit': 5,
             'imgs': [['현장 굿즈 판매 공지', AS + OG]],
             'src': '공식 X @bangdreamon_KR 11/20 AGF 부스 공지',
@@ -487,7 +487,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             ],
         },
         'bcreative': {
-            'label': '부시크리 부스', 'place': '프레젠스 월드 부스(C01)',
+            'label': '부시크리 부스', 'place': 'C01 · 프레젠스 월드 부스',
             'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bc, 'limit': 0, 'noprice': True,
             'imgs': [['선행판매 1', AS + B1], ['선행판매 2', AS + B2], ['선행판매 3', AS + B3], ['특전·이벤트', AS + 'bc_event.jpg']],
             'src': '부시로드 크리에이티브 한국 공식 X @BushiCreativeKR 12/1 선행판매 리스트',
@@ -887,9 +887,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
       <button type="button" class="ag-close" aria-label="닫기" onclick="closeAgfModal()">✕</button>
     </div>
     <div class="ag-tabs" role="tablist">
-      <button type="button" class="ag-tab" role="tab" data-t="bushi" onclick="agfTab('bushi')">부시로드 부스 · 사인회</button>
-      <button type="button" class="ag-tab" role="tab" data-t="ournotes" onclick="agfTab('ournotes')">아워 노트 부스</button>
-      <button type="button" class="ag-tab" role="tab" data-t="bcreative" onclick="agfTab('bcreative')">부시크리 부스</button>
+      <button type="button" class="ag-tab" role="tab" data-t="bushi" onclick="agfTab('bushi')">부시로드 D02 · 사인회</button>
+      <button type="button" class="ag-tab" role="tab" data-t="ournotes" onclick="agfTab('ournotes')">아워 노트 A34</button>
+      <button type="button" class="ag-tab" role="tab" data-t="bcreative" onclick="agfTab('bcreative')">부시크리 C01</button>
     </div>
     <div class="ag-meta" id="agf-meta"></div>
     <div class="gm-body" id="agf-body">
@@ -1313,7 +1313,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         document.getElementById('agf-modal').dataset.tab = t;
         document.querySelectorAll('#agf-modal .ag-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
         document.getElementById('agf-meta').innerHTML =
-            `<span>📍 ${esc(D.place)}</span><span>${esc(D.date)}</span>` +
+            `<span style="font-weight:800;color:var(--ag);background:var(--ag-soft);padding:3px 9px;border-radius:8px;font-size:1.02em">📍 부스 ${esc(D.place)}</span><span>${esc(D.date)}</span>` +
             D.imgs.map(([l, u]) => `<a data-lb="${esc(u)}" tabindex="0" role="button">${esc(l)}</a>`).join('');
         let grp = '';
         document.getElementById('agf-list').innerHTML = D.goods.map(g => {
