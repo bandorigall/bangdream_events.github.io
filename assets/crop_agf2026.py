@@ -59,3 +59,28 @@ boxes = {
 for n, b in boxes.items():
     save(on, b, n)
 print('ok', len(os.listdir(T)))
+
+# 부시로드 크리에이티브 프레젠스 월드 부스(C01) 선행판매 — @BushiCreativeKR 12/1 (방갤 6744924)
+# 원본 3277x4096 → 1600폭으로 줄여 source/bc_goods1~3.jpg 저장. 박스는 1725폭 화면 좌표 ×1.9
+BC = {
+    'bc_goods1': ('bc_raw1.jpg', {
+        'bc_on_diorama': (70, 460, 585, 900), 'bc_on_clearfile': (605, 460, 1120, 900),
+        'bc_casual_mygo': (1140, 460, 1655, 900), 'bc_casual_ave': (70, 1030, 850, 1490),
+        'bc_casual_mgd': (872, 1030, 1655, 1490), 'bc_casual_mill': (70, 1620, 850, 2080),
+        'bc_casual_dumb': (872, 1620, 1655, 2080)}),
+    'bc_goods2': ('bc_raw2.jpg', {
+        'bc_mm_tee': (70, 430, 585, 1040), 'bc_mm_metal': (605, 430, 1120, 1040),
+        'bc_mm_towel': (1140, 430, 1655, 1040), 'bc_ave_blanket': (70, 1150, 1655, 2070)}),
+    'bc_goods3': ('bc_raw3.jpg', {
+        'bc_ro_diorama': (70, 430, 1120, 1040), 'bc_ro_towel': (1140, 430, 1655, 1040),
+        'bc_ro_tee': (70, 1150, 1655, 2070)}),
+}
+for out, (raw, boxes) in BC.items():
+    p = os.path.join(S, raw)
+    if not os.path.exists(p):
+        continue
+    im = Image.open(p).convert('RGB')
+    for n, b in boxes.items():
+        save(im, tuple(int(v * 1.9) for v in b), n)
+    im.thumbnail((1600, 2000)); im.save(os.path.join(S, out + '.jpg'), quality=85)
+    os.remove(p)
