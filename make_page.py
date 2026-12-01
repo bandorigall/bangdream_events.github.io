@@ -136,7 +136,9 @@ def build_events_data(csv_filename):
             # 카드 게임 페스티벌 2026 in KOREA — 무겐다이 뮤타입 물판/추첨 계산기
             'has_cgf': ('카드 게임 페스티벌' in title),
             # AGF KOREA 2026 — 부시로드 부스(사인회 추첨) / 아워 노트 부스 물판 계산기
-            'has_agf': ('AGF KOREA 2026' in title)
+            'has_agf': ('AGF KOREA 2026' in title),
+            # 애니플러스 MyGO 콜라보 카페(2026.12~) — 메뉴판형 계산기
+            'has_mgc': ("It's MyGO!!!!!」 콜라보 카페" in title)
         })
 
     return events_data
@@ -299,6 +301,62 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     cgf_json = json.dumps({'goods': cgf_goods, 'info': cgf_info}, ensure_ascii=False)
 
     # -----------------------------------------------------------
+    # 애니플러스 「BanG Dream! It's MyGO!!!!!」 콜라보 카페 (2026.12.24~2027.2.7, 합정·서면)
+    # 출처: 공식 X @ANIPLUS_SHOP 2026-12-01 (2127674414452076742) 이미지 4장
+    # 카페 메뉴: 메뉴 주문 시 엽서 10종 중 1종 랜덤(1~2주차) / 스페셜 메뉴 → 아크릴 플레이트 + 카페 특전 1
+    # 샵 굿즈: 단일 영수증 2만원↑ 스티커, 5만원↑ 포스터 (예: 12만원 → 포스터 2·스티커 6)
+    # -----------------------------------------------------------
+    MT = 'assets/mygocafe2612/thumb/'
+    MS = 'assets/mygocafe2612/source/'
+    def mc(i, sec, n, p, desc='', ch='', src='menu.jpg', note=''):
+        return {'id': i, 'sec': sec, 'name': n, 'price': p, 'desc': desc, 'ch': ch,
+                'note': note, 'thumb': MT + i + '.jpg', 'full': MS + src}
+    mgc_menu = [
+        mc('sp_omu', 'Special Menu', '함께 나아가는 MyGO!!!!! 블루 오므라이스', 26000,
+           '닭고기 · 갈릭 라이스 · 달걀 · 치즈 · 블루 베샤멜 소스', 'all', 'gift_special.jpg',
+           '특전 아크릴 플레이트 포함 · 매일 한정 수량'),
+        mc('d_soyo', 'Drink', '우아한 소요의 다즐링 티&쿠키세트', 7000, '다즐링 홍차 · 얼그레이 쿠키', 'soyo'),
+        mc('d_taki', 'Drink', '시크한 타키의 아이스 아메리카노', 7000, '에스프레소 · 로투스 쿠키', 'taki'),
+        mc('d_anon', 'Drink', '무한 긍정 아논의 딸기 라떼', 7000, '우유 · 딸기 · 휘핑크림 · 벚꽃 스프링클', 'anon'),
+        mc('d_tomori', 'Drink', '천체관측 토모리의 별사탕 에이드', 7000, '리치 · 별사탕 · 사이다 · 바닐라 아이스크림', 'tomori'),
+        mc('d_rana', 'Drink', '마이페이스 라나의 말차 레몬 에이드', 7000, '말차 · 레몬 · 사이다 · 로즈마리', 'rana'),
+        mc('t_can', 'Take-out Only', '미아라도 나아가는 MyGO!!!!! 블루 레몬 에이드', 5000,
+           '블루레몬 시럽 · 블루큐라소 · 사이다', 'all', note='캔 부착 스티커 6종 중 랜덤'),
+        mc('s_anon', 'Dessert', '아논의 ANON TOKYO 스타일 과일 베이글', 11000, '크랜베리 베이글 · 크림치즈 · 딸기 · 바나나 · 복숭아', 'anon'),
+        mc('s_soyo', 'Dessert', '소요의 티타임 얼그레이 케이크', 11000, '얼그레이 파운드케이크 · 밀크티 크림 · 건조 레몬', 'soyo'),
+        mc('s_tomori', 'Dessert', '토모리의 돌멩이 수집 초코 케이크', 11000, '코코아 허니케이크 · 초콜릿 소스 · 초코볼 · 오레오', 'tomori'),
+        mc('s_taki', 'Dessert', '타키의 특제 행인두부 파르페', 11000, '행인두부 · 두유 크림 · 블루베리 · 살구 · 아몬드', 'taki'),
+        mc('s_rana', 'Dessert', '라나의 원픽 말차 파르페', 11000, '녹차 아이스크림 · 녹차 스콘 · 찹쌀떡 · 바나나 · 라즈베리', 'rana'),
+    ]
+    mgc_goods = [
+        mc('g_badge', 'Goods', '랜덤 캔뱃지', 5000, '약 58×58mm · 1봉 1개입', src='goods1.jpg', note='10종 랜덤'),
+        mc('g_cleaner', 'Goods', '멀티 클리너', 5000, '150×180mm', src='goods1.jpg', note='5종'),
+        mc('g_keyholder', 'Goods', '아크릴 키홀더', 8000, '약 50×80mm', src='goods1.jpg', note='5종'),
+        mc('g_pad', 'Goods', '마우스 패드', 8000, '270×220mm', src='goods1.jpg'),
+        mc('g_ministand', 'Goods', '자립형 아크릴 스탠드', 10000, '본체 약 50×80mm', src='goods1.jpg', note='5종'),
+        mc('g_stand', 'Goods', '아크릴 스탠드', 18000, '본체 약 70×160mm · 받침 50×50mm', src='goods1.jpg', note='5종'),
+        mc('g_mug', 'Goods', '머그컵', 18000, '355ml', src='goods2.jpg'),
+        mc('g_pcbook', 'Goods', '엽서북', 18000, '150×100mm · 20매', src='goods2.jpg'),
+        mc('g_slogan', 'Goods', '응원 슬로건', 25000, '1000×200mm', src='goods2.jpg'),
+        mc('g_tshirt', 'Goods', '티셔츠', 45000, 'XL (Free)', src='goods2.jpg'),
+    ]
+    mgc_json = json.dumps({
+        'menu': mgc_menu, 'goods': mgc_goods,
+        'bonus': {'postcard': MT + 'b_postcard.jpg', 'sticker': MT + 'b_sticker.jpg',
+                  'poster': MT + 'b_poster.jpg', 'plate': MT + 'sp_plate.jpg'},
+        'imgs': [['메뉴판', MS + 'menu.jpg'], ['특전 · 스페셜', MS + 'gift_special.jpg'],
+                 ['굿즈 1', MS + 'goods1.jpg'], ['굿즈 2', MS + 'goods2.jpg']],
+        'rules': [
+            '엽서(1~2주차 10종 랜덤)·스페셜 메뉴는 <b>1~2주차</b> 기준 공지. 3주차 이후 구성은 미공개.',
+            '엽서는 "메뉴 주문 시 1종" 공지라 <b>메뉴 1개당 1장</b>으로 계산(매장 운영 기준 확인).',
+            '블루 오므라이스는 매일 한정 수량, 조기 소진 가능. 주문 시 아크릴 플레이트 + 그 주 카페 특전 1개.',
+            '굿즈 특전은 <b>단일 영수증</b> 기준(합산 불가), 온·오프라인 합산 불가, 수량 한정 조기 소진 가능.',
+            '굿즈 특전은 금액에 따라 추가 증정(예: 12만원 → 포스터 2장·스티커 6장).',
+        ],
+        'src': '공식 X @ANIPLUS_SHOP 12/1 콜라보 카페 개최 공지',
+    }, ensure_ascii=False)
+
+    # -----------------------------------------------------------
     # AGF KOREA 2026 · 물판 계산기 (부스 2곳, 계산대·특전이 따로)
     # ① 부시로드 부스(Bushiroad EXPO): bushiroad.com 2026bushiroadexpo_korea_booth/special_kr
     #    사인회 추첨(12/5 아이바 아이나 · 12/6 와타세 유즈키) = 1회 결제 2만원당 1회(최대 5회)
@@ -455,6 +513,86 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         .cg-rules { margin-top:12px; font-size:0.73rem; color:#666; line-height:1.55; }
         .cg-rules li { margin-bottom:3px; }
         .cg-src { margin-top:9px; font-size:0.7rem; color:#666; }
+        /* 애니플러스 MyGO 콜라보 카페 — 메뉴판 (크림 종이 + 블루 어닝) */
+        #mgc-modal { --mb:#2f7fc1; --mb-d:#1d5f99; --paper:#fbf8f1; --ink:#23384d; --mute:#7f8a96; --line:#e4e0d6;
+            --c-anon:#f28bb0; --c-soyo:#e0b74a; --c-tomori:#5aa9e0; --c-taki:#8c7bd6; --c-rana:#6cc36c; --c-all:#2f7fc1; }
+        .mc-box { width:min(980px,100%); background:var(--paper); color:var(--ink); }
+        .mc-awning { height:30px; flex-shrink:0; background:repeating-linear-gradient(90deg,var(--mb) 0 34px,#fff 34px 68px);
+            -webkit-mask:radial-gradient(17px 13px at 17px 100%,#0000 98%,#000) 0 0/34px 100%; mask:radial-gradient(17px 13px at 17px 100%,#0000 98%,#000) 0 0/34px 100%; }
+        .mc-head { display:flex; align-items:flex-start; gap:10px; padding:6px 14px 0 22px; }
+        .mc-head .tt { flex:1; }
+        .mc-head .ey { font:italic 700 0.8rem/1 Georgia,serif; color:var(--mb); letter-spacing:.04em; }
+        .mc-head h2 { margin:4px 0 0; font-size:1.15rem; font-weight:900; letter-spacing:-0.01em; }
+        .mc-close { width:40px; height:40px; border:none; background:#fff; border-radius:50%; font-size:1rem; cursor:pointer; color:#445; box-shadow:0 1px 3px rgba(0,0,0,.08); flex-shrink:0; }
+        .mc-meta { display:flex; flex-wrap:wrap; gap:4px 12px; padding:8px 22px 12px; font-size:0.78rem; color:var(--mute); border-bottom:1px dashed var(--line); }
+        .mc-meta a { color:var(--mb); cursor:zoom-in; text-decoration:underline; text-underline-offset:2px; }
+        .mc-tabs { display:flex; gap:6px; padding:12px 22px 0; }
+        .mc-tab { flex:1; border:1.5px solid var(--mb); background:#fff; color:var(--mb); border-radius:999px; padding:9px 8px; font-weight:800; font-size:0.88rem; cursor:pointer; }
+        .mc-tab[aria-selected=true] { background:var(--mb); color:#fff; }
+        .mc-tab small { font-weight:600; opacity:.8; margin-left:4px; }
+        .mc-list { flex:1.5; overflow-y:auto; padding:4px 22px 20px; }
+        .mc-sec { display:flex; align-items:center; gap:12px; margin:20px 0 10px; font:italic 700 1.35rem/1 Georgia,'Times New Roman',serif; color:var(--mb); }
+        .mc-sec::before, .mc-sec::after { content:''; flex:1; height:1px; background:var(--mb); opacity:.35; }
+        .mc-sec small { font:600 0.7rem/1 system-ui,sans-serif; color:var(--mute); font-style:normal; }
+        .mc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+        .mc-card { background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--line); display:flex; flex-direction:column; transition:border-color .15s, box-shadow .15s; }
+        .mc-card.on { border-color:var(--cc); box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 30%,transparent); }
+        .mc-card .ph { position:relative; aspect-ratio:1; background:#f4f1ea; cursor:zoom-in; }
+        .mc-card .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+        .mc-card .ph .q { position:absolute; top:8px; right:8px; min-width:24px; height:24px; padding:0 7px; border-radius:999px; background:var(--cc); color:#fff; font-size:0.78rem; font-weight:800; display:none; align-items:center; justify-content:center; }
+        .mc-card.on .ph .q { display:flex; }
+        .mc-card .bd { padding:9px 10px 10px; border-top:3px solid var(--cc); display:flex; flex-direction:column; gap:3px; flex:1; }
+        .mc-card .nm { font-size:0.84rem; font-weight:800; line-height:1.3; word-break:keep-all; }
+        .mc-card .ds { font-size:0.7rem; color:var(--mute); line-height:1.35; word-break:keep-all; }
+        .mc-card .nt { font-size:0.68rem; color:var(--mb-d); background:#eaf3fb; border-radius:6px; padding:2px 6px; align-self:flex-start; }
+        .mc-card .ft { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:6px; }
+        .mc-card .pr { font-weight:900; font-size:0.92rem; }
+        .mc-step { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+        .mc-step button { width:30px; height:30px; border:none; background:#fff; font-size:1rem; cursor:pointer; color:var(--ink); }
+        .mc-step button:disabled { color:#ccc; cursor:default; }
+        .mc-step b { min-width:18px; text-align:center; font-size:0.82rem; }
+        .mc-card.special { grid-column:1/-1; flex-direction:row; background:linear-gradient(120deg,#e6f2fc,#fff 60%); border-color:#bcdaf2; }
+        .mc-card.special .ph { width:44%; max-width:260px; aspect-ratio:auto; min-height:150px; flex-shrink:0; }
+        .mc-card.special .bd { border-top:none; border-left:3px solid var(--mb); padding:14px 16px; justify-content:center; }
+        .mc-card.special .nm { font-size:1.02rem; color:var(--mb-d); }
+        .mc-card.special .pr { font-size:1.15rem; }
+        .mc-card.special .badge { font:italic 700 0.75rem/1 Georgia,serif; color:#fff; background:var(--mb); border-radius:4px; padding:3px 7px; align-self:flex-start; }
+        .mc-sum { flex:1; overflow-y:auto; padding:18px 20px; background:#fff; border-left:1px dashed var(--line); display:flex; flex-direction:column; gap:12px; }
+        .mc-rc { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--paper); }
+        .mc-rc h4 { margin:0 0 6px; font-size:0.78rem; color:var(--mute); font-weight:800; display:flex; justify-content:space-between; }
+        .mc-rc .tot { display:flex; justify-content:space-between; align-items:baseline; border-top:1px dashed #cfc9bb; margin-top:6px; padding-top:8px; }
+        .mc-rc .tot b { font-size:1.35rem; font-weight:900; }
+        .mc-items { font-size:0.78rem; color:#555; }
+        .mc-items div { display:flex; justify-content:space-between; gap:8px; padding:2px 0; }
+        .mc-items .x { color:var(--mute); }
+        .mc-empty { font-size:0.78rem; color:var(--mute); text-align:center; padding:8px 0; }
+        .mc-perks { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+        .mc-pk { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 8px; }
+        .mc-pk.hot { border-color:var(--mb); background:#eef6fd; }
+        .mc-pk img { width:40px; height:40px; border-radius:8px; object-fit:cover; cursor:zoom-in; flex-shrink:0; }
+        .mc-pk .t { flex:1; min-width:0; font-size:0.78rem; font-weight:700; }
+        .mc-pk .t small { display:block; font-weight:400; color:var(--mute); font-size:0.7rem; margin-top:1px; word-break:keep-all; }
+        .mc-pk > b { font-size:1.1rem; color:var(--mb); }
+        .mc-bar { height:5px; border-radius:999px; background:#e7e3da; overflow:hidden; margin-top:4px; }
+        .mc-bar i { display:block; height:100%; background:var(--mb); transition:width .2s; }
+        .mc-sum details { font-size:0.74rem; color:#666; }
+        .mc-sum summary { cursor:pointer; font-weight:700; color:#555; }
+        .mc-sum details ul { padding-left:16px; margin:6px 0 0; line-height:1.55; }
+        .mc-reset { align-self:flex-start; border:none; background:none; color:var(--mute); font-size:0.75rem; text-decoration:underline; cursor:pointer; padding:0; }
+        .mc-bottom { display:none; }
+        @media (max-width: 768px) {
+            .mc-head { padding:4px 10px 0 16px; }
+            .mc-meta, .mc-tabs { padding-left:16px; padding-right:16px; }
+            .mc-list { padding:0 16px 12px; flex:none; overflow:visible; }
+            .mc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            .mc-card.special { flex-direction:column; }
+            .mc-card.special .ph { width:100%; max-width:none; aspect-ratio:16/9; }
+            .mc-card.special .bd { border-left:none; border-top:3px solid var(--mb); }
+            .mc-sum { flex:none; overflow:visible; border-left:none; border-top:1px dashed var(--line); padding:14px 16px 72px; }
+            .mc-bottom { display:flex; position:sticky; bottom:0; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; background:#fff; border-top:1px solid var(--line); font-size:0.84rem; }
+            .mc-bottom b { color:var(--mb); }
+            .mc-bottom button { border:none; background:var(--mb); color:#fff; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
+        }
         /* AGF 2026 물판 계산기 — 흰 바탕 + 강조색 하나(--ag) */
         #agf-modal { --ag:#6d4aff; --ag-soft:#f3f0ff; --line:#ececf1; --mute:#8a8a96; }
         #agf-modal[data-tab=ournotes] { --ag:#d6408f; --ag-soft:#fdf0f6; }
@@ -632,6 +770,25 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     </div>
   </div>
 </div>
+<div id="mgc-modal" class="gm-overlay" role="dialog" aria-modal="true" aria-labelledby="mgc-modal-title" onclick="if(event.target===this)closeMgcModal()">
+  <div class="gm-box mc-box">
+    <div class="mc-awning" aria-hidden="true"></div>
+    <div class="mc-head">
+      <div class="tt"><div class="ey">BanG Dream! It's MyGO!!!!! × ANIPLUS</div><h2 id="mgc-modal-title">콜라보 카페 메뉴판 · 계산기</h2></div>
+      <button type="button" class="mc-close" aria-label="닫기" onclick="closeMgcModal()">✕</button>
+    </div>
+    <div class="mc-meta" id="mgc-meta"></div>
+    <div class="mc-tabs" role="tablist">
+      <button type="button" class="mc-tab" role="tab" data-t="menu" onclick="mgcTab('menu')">☕ 카페 메뉴<small id="mgc-cnt-menu"></small></button>
+      <button type="button" class="mc-tab" role="tab" data-t="goods" onclick="mgcTab('goods')">🛍 굿즈<small id="mgc-cnt-goods"></small></button>
+    </div>
+    <div class="gm-body" id="mgc-body">
+      <div class="mc-list" id="mgc-list"></div>
+      <div class="mc-sum" id="mgc-sum"></div>
+      <div class="mc-bottom" id="mgc-bottom"></div>
+    </div>
+  </div>
+</div>
 <div id="gm-lightbox" class="gm-lightbox" role="dialog" aria-modal="true" aria-label="원본 이미지 (클릭하거나 ESC로 닫기)" tabindex="-1" onclick="closeLightbox()"><img id="gm-lightbox-img" alt="원본 이미지"></div>
 """
 
@@ -726,7 +883,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
 
     // ---- 모달 공통: 열기/닫기, 포커스, 배경 스크롤 잠금, ESC ----
     let lastFocus = null, lbFocus = null;
-    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal'];
+    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal', 'mgc-modal'];
     function syncBodyLock() {
         const anyOpen = OVERLAYS.concat(['gm-lightbox']).some(id => document.getElementById(id).style.display === 'flex');
         document.body.classList.toggle('modal-open', anyOpen);
@@ -1109,7 +1266,116 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
              <button type="button" onclick="document.getElementById('agf-sum').scrollIntoView({behavior:'smooth'})">합계 보기</button>`;
     }
     """
+    # ---- 애니플러스 MyGO 콜라보 카페 메뉴판 JS (카페 / 굿즈 영수증 따로) ----
+    goods_js += """
+    const MGC = __MGC_DATA__;
+    const mgcCart = { menu: {}, goods: {} };
+    let mgcCur = 'menu';
+    const MGC_SEC_NOTE = { 'Special Menu': '1~2주차 · 매일 한정', 'Take-out Only': '포장 전용', 'Goods': '애니플러스 오프라인 샵' };
+
+    function openMgcModal() {
+        document.getElementById('mgc-meta').innerHTML =
+            '<span>📍 애니플러스 합정점 · 부산 서면점</span><span>2026.12.24(목) ~ 2027.2.7(일)</span>' +
+            MGC.imgs.map(([l, u]) => `<a data-lb="${esc(u)}" tabindex="0" role="button">${esc(l)}</a>`).join('');
+        mgcTab(mgcCur); openOverlay('mgc-modal');
+    }
+    function closeMgcModal() { closeOverlay('mgc-modal'); }
+
+    function mgcTab(t) {
+        mgcCur = t;
+        document.querySelectorAll('#mgc-modal .mc-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+        const list = MGC[t];
+        const secs = [...new Set(list.map(g => g.sec))];
+        document.getElementById('mgc-list').innerHTML = secs.map(sec => {
+            const cards = list.filter(g => g.sec === sec).map(g => {
+                const sp = g.sec === 'Special Menu';
+                return `<div class="mc-card ${sp ? 'special' : ''}" id="mgcc-${g.id}" style="--cc:var(--c-${g.ch || 'all'})">
+                    <div class="ph" data-lb="${esc(g.full)}" tabindex="0" role="button" aria-label="${esc(g.name)} 원본 이미지">
+                        <img src="${esc(g.thumb)}" alt="" loading="lazy"><span class="q"></span></div>
+                    <div class="bd">
+                        ${sp ? '<span class="badge">Special</span>' : ''}
+                        <div class="nm">${esc(g.name)}</div>
+                        ${g.desc ? `<div class="ds">${esc(g.desc)}</div>` : ''}
+                        ${g.note ? `<span class="nt">${esc(g.note)}</span>` : ''}
+                        <div class="ft"><span class="pr">${g.price.toLocaleString()}원</span>
+                            <span class="mc-step"><button type="button" aria-label="${esc(g.name)} 빼기" onclick="mgcQty('${g.id}',-1)">−</button><b>0</b><button type="button" aria-label="${esc(g.name)} 더하기" onclick="mgcQty('${g.id}',1)">＋</button></span>
+                        </div></div></div>`;
+            }).join('');
+            return `<div class="mc-sec">${esc(sec)}${MGC_SEC_NOTE[sec] ? `<small>${MGC_SEC_NOTE[sec]}</small>` : ''}</div><div class="mc-grid">${cards}</div>`;
+        }).join('');
+        renderMgc();
+        document.getElementById('mgc-body').scrollTop = 0;
+        document.getElementById('mgc-list').scrollTop = 0;
+    }
+
+    function mgcFind(id) { return MGC.menu.find(x => x.id === id) || MGC.goods.find(x => x.id === id); }
+    function mgcQty(id, d) {
+        const c = mgcCart[mgcCur], n = Math.max(0, (c[id] || 0) + d);
+        if (n) c[id] = n; else delete c[id];
+        renderMgc();
+    }
+    function mgcReset(t) { mgcCart[t] = {}; renderMgc(); }
+    function mgcTotals(t) {
+        const c = mgcCart[t], ks = Object.keys(c);
+        return { ks, total: ks.reduce((s, k) => s + mgcFind(k).price * c[k], 0), count: ks.reduce((s, k) => s + c[k], 0) };
+    }
+    function mgcPk(img, title, sub, got, unit, bar) {
+        return `<div class="mc-pk ${got ? 'hot' : ''}"><img src="${esc(img)}" data-lb="${esc(img)}" tabindex="0" role="button" alt="">
+            <div class="t">${title}<small>${sub}</small>${bar != null ? `<div class="mc-bar"><i style="width:${bar}%"></i></div>` : ''}</div><b>${got}${unit}</b></div>`;
+    }
+    function mgcStep(total, per) {
+        if (!total) return [`${(per / 10000)}만원마다 1`, 0];
+        const r = total % per;
+        return [`다음까지 ${(per - r).toLocaleString()}원`, Math.round(r / per * 100)];
+    }
+
+    function renderMgc() {
+        [...MGC.menu, ...MGC.goods].forEach(g => {
+            const el = document.getElementById('mgcc-' + g.id);
+            if (!el) return;
+            const n = mgcCart[mgcCur][g.id] || 0;
+            el.classList.toggle('on', n > 0);
+            el.querySelector('.q').textContent = '×' + n;
+            el.querySelector('.mc-step b').textContent = n;
+            el.querySelector('.mc-step button').disabled = n === 0;
+        });
+        const M = mgcTotals('menu'), G = mgcTotals('goods'), B = MGC.bonus;
+        document.getElementById('mgc-cnt-menu').textContent = M.count ? M.count : '';
+        document.getElementById('mgc-cnt-goods').textContent = G.count ? G.count : '';
+        const lines = (t, T) => T.ks.length
+            ? `<div class="mc-items">${T.ks.map(k => { const g = mgcFind(k);
+                return `<div><span>${esc(g.name)} <span class="x">×${mgcCart[t][k]}</span></span><span>${(g.price * mgcCart[t][k]).toLocaleString()}</span></div>`; }).join('')}</div>`
+            : `<div class="mc-empty">＋ 를 눌러 담아보세요</div>`;
+
+        const omu = mgcCart.menu.sp_omu || 0, can = mgcCart.menu.t_can || 0;
+        let mp = mgcPk(B.postcard, '카페 엽서 (1~2주차)', '10종 중 랜덤 · 메뉴 1개당 1장 기준', M.count, '장');
+        if (omu) mp += mgcPk(B.plate, '특전 아크릴 플레이트', '블루 오므라이스 주문 시', omu, '개');
+        if (can) mp += mgcPk(MGC.menu.find(x => x.id === 't_can').thumb, '캔 부착 스티커', '6종 중 랜덤', can, '장');
+
+        const st = Math.floor(G.total / 20000), po = Math.floor(G.total / 50000);
+        const [s1, b1] = mgcStep(G.total, 20000), [s2, b2] = mgcStep(G.total, 50000);
+        const gp = mgcPk(B.sticker, 'BACKSTAGE PASS 스티커', `5종 랜덤 · 2만원당 1장 · ${s1}`, st, '장', b1)
+                 + mgcPk(B.poster, '홀로그램 A4 포스터', `4종 랜덤 · 5만원당 1장 · ${s2}`, po, '장', b2);
+
+        document.getElementById('mgc-sum').innerHTML = `
+            <div class="mc-rc"><h4><span>☕ 카페 영수증</span><span>${M.count}개</span></h4>${lines('menu', M)}
+                <div class="tot"><span>합계</span><b>${M.total.toLocaleString()}원</b></div>
+                <div class="mc-perks">${mp}</div>
+                ${M.ks.length ? `<button type="button" class="mc-reset" onclick="mgcReset('menu')">메뉴 비우기</button>` : ''}</div>
+            <div class="mc-rc"><h4><span>🛍 굿즈 영수증 (단일 결제 기준)</span><span>${G.count}점</span></h4>${lines('goods', G)}
+                <div class="tot"><span>합계</span><b>${G.total.toLocaleString()}원</b></div>
+                <div class="mc-perks">${gp}</div>
+                ${G.ks.length ? `<button type="button" class="mc-reset" onclick="mgcReset('goods')">굿즈 비우기</button>` : ''}</div>
+            ${M.total && G.total ? `<div style="text-align:right;font-size:0.82rem;color:#555;">총 <b style="font-size:1.05rem;color:var(--ink)">${(M.total + G.total).toLocaleString()}원</b></div>` : ''}
+            <details><summary>특전 · 구매 규칙</summary><ul>${MGC.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+            <div style="margin-top:6px;color:#999;">출처: ${esc(MGC.src)}</div></details>`;
+        document.getElementById('mgc-bottom').innerHTML =
+            `<span>카페 <b>${M.total.toLocaleString()}</b> · 굿즈 <b>${G.total.toLocaleString()}</b>원</span>
+             <button type="button" onclick="document.getElementById('mgc-sum').scrollIntoView({behavior:'smooth'})">영수증 보기</button>`;
+    }
+    """
     goods_js = goods_js.replace('__AGF_DATA__', agf_json)
+    goods_js = goods_js.replace('__MGC_DATA__', mgc_json)
     goods_js = goods_js.replace('__CW_DATA__', cw_json)
     goods_js = goods_js.replace('__CG_DATA__', cgf_json)
     goods_js = goods_js.replace('__CAFE_GOODS__', cafe_goods_json)
@@ -1763,6 +2029,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         }}
         if (evt.has_agf) {{
             goodsBtnHtml = `<button type="button" onclick="openAgfModal()" class="btn-super-main" style="background:#6d4aff;">🧾 물판 · 사인회 추첨 계산기</button>`;
+        }}
+        if (evt.has_mgc) {{
+            goodsBtnHtml = `<button type="button" onclick="openMgcModal()" class="btn-super-main" style="background:linear-gradient(135deg,#2f7fc1,#5aa9e0);">☕ 메뉴판 · 굿즈 · 특전 계산기</button>`;
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
