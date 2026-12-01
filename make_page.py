@@ -442,7 +442,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         ag('onb_tote', '가방', '메쉬 라인 토트백', 38000, src=OG),
     ]
     # ③ 부시로드 크리에이티브 프레젠스 월드 부스(C01) 선행판매 — @BushiCreativeKR 12/1 (방갤 6744924)
-    #    가격 미공개(0) → 계산 불가, 목록만. 키다니·무겐다이·아워노트(부시로드 부스와 같은 라인업)는 생략
+    #    = 부시로드 상품 판매 구역(같은 계산대)으로 보고 bushi 탭에 합침. 가격 미공개(0)는 '가격 미공개' 표시
     ON2, MM, AVE, RO = '아워 노트', 'MyGO!!!!! × Ave Mujica 합동 라이브', 'Ave Mujica', 'Roselia 아시아 투어 「Neuweltfahrt」'
     B1, B2, B3 = 'bc_goods1.jpg', 'bc_goods2.jpg', 'bc_goods3.jpg'
     agf_bc = [
@@ -463,11 +463,14 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     ]
     agf_json = json.dumps({
         'bushi': {
-            'label': '부시로드 부스', 'place': 'D02 · Bushiroad EXPO 부스',
-            'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bushi, 'limit': 0,
-            'imgs': [['굿즈 라인업 1', AS + 'bushi_goods1.jpg'], ['굿즈 라인업 2', AS + 'bushi_goods2.jpg']],
-            'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지',
+            'label': '부시로드 부스', 'place': '판매 C01 프레젠스월드(1홀) · 추첨·코스터 D02(2홀)',
+            'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bushi + agf_bc, 'limit': 0,
+            'imgs': [['굿즈 라인업 1', AS + 'bushi_goods1.jpg'], ['굿즈 라인업 2', AS + 'bushi_goods2.jpg'], ['선행판매 1', AS + B1], ['선행판매 2', AS + B2], ['선행판매 3', AS + B3], ['특전·이벤트', AS + 'bc_event.jpg']],
+            'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지 + @BushiCreativeKR 12/1 선행판매 리스트',
             'rules': [
+                '물판은 부시로드 크리에이티브가 <b>C01 프레젠스월드 부스(1홀)</b>에서 진행. 추첨 접수·코스터 수령은 <b>부시로드 부스 D02(2홀)</b>.',
+                '선행판매 상품(Roselia 투어 · 마이아베 합동 라이브 · 아워 노트 사복 등)은 <b>가격 미공개</b> — 공개되면 반영. 같은 계산대 판매로 보고 추첨에 포함(공식 문구로 명시되진 않음).',
+                'SNS 기대평 이벤트(12/1~12/3): @BushiCreativeKR 팔로우 + 기대 상품 댓글 → Ave Mujica 후드 판초 담요 1명 추첨.',
                 '사인회 추첨은 <b>그날 영수증</b>만 가능(토=아이바 아이나, 일=와타세 유즈키). 영수증 합산 불가.',
                 '당첨(빨간 카드)되면 그 자리에서 추첨 종료, 남은 기회는 사라짐.',
                 '사인회 각 16:45~ 부시로드 부스, 날마다 30명. 당첨 수량 소진 시 접수 마감.',
@@ -484,19 +487,6 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
                 '투명 카드는 총 600장 한정, 소진 시 종료.',
                 '부스를 벗어나면 교환·환불 불가. 결제 후 바로 상태 확인.',
                 '실제 디자인은 감수 중이라 이미지와 다를 수 있음.',
-            ],
-        },
-        'bcreative': {
-            'label': '부시크리 부스', 'place': 'C01 · 프레젠스 월드 부스',
-            'date': '12/4(금) ~ 12/6(일)', 'goods': agf_bc, 'limit': 0, 'noprice': True,
-            'imgs': [['선행판매 1', AS + B1], ['선행판매 2', AS + B2], ['선행판매 3', AS + B3], ['특전·이벤트', AS + 'bc_event.jpg']],
-            'src': '부시로드 크리에이티브 한국 공식 X @BushiCreativeKR 12/1 선행판매 리스트',
-            'rules': [
-                '<b>가격은 아직 미공개</b> — 공개되면 계산기에 반영 예정.',
-                '키다니 사장 66th · 무겐다이 all the world ver. · 아워 노트 굿즈도 판매(부시로드 부스 탭과 같은 라인업).',
-                '모든 구매 고객 특제 쇼핑백(Bushiroad EXPO 2026) 1회 결제당 1개.',
-                '1회 결제 4만원 이상 시 아크릴 코스터 랜덤 1개, 결제당 최대 2개. <b>코스터 수령은 부시로드 부스(D02)</b>.',
-                'SNS 기대평 이벤트(12/1~12/3): 공식 계정 팔로우 + 기대 상품 댓글 → Ave Mujica 후드 판초 담요 1명 추첨, 12/4 DM.',
             ],
         },
     }, ensure_ascii=False)
@@ -723,7 +713,6 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         /* AGF 2026 물판 계산기 — 흰 바탕 + 강조색 하나(--ag) */
         #agf-modal { --ag:#6d4aff; --ag-soft:#f3f0ff; --line:#ececf1; --mute:#8a8a96; }
         #agf-modal[data-tab=ournotes] { --ag:#d6408f; --ag-soft:#fdf0f6; }
-        #agf-modal[data-tab=bcreative] { --ag:#4a5bb8; --ag-soft:#eef0fb; }
         .ag-box { width:min(900px,100%); }
         .ag-head { display:flex; align-items:center; gap:10px; padding:14px 14px 0 20px; }
         .ag-title { font-weight:800; font-size:1.05rem; flex:1; }
@@ -887,9 +876,8 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
       <button type="button" class="ag-close" aria-label="닫기" onclick="closeAgfModal()">✕</button>
     </div>
     <div class="ag-tabs" role="tablist">
-      <button type="button" class="ag-tab" role="tab" data-t="bushi" onclick="agfTab('bushi')">부시로드 D02 · 사인회</button>
+      <button type="button" class="ag-tab" role="tab" data-t="bushi" onclick="agfTab('bushi')">부시로드 물판(C01) · 사인회</button>
       <button type="button" class="ag-tab" role="tab" data-t="ournotes" onclick="agfTab('ournotes')">아워 노트 A34</button>
-      <button type="button" class="ag-tab" role="tab" data-t="bcreative" onclick="agfTab('bcreative')">부시크리 C01</button>
     </div>
     <div class="ag-meta" id="agf-meta"></div>
     <div class="gm-body" id="agf-body">
@@ -1301,7 +1289,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # ---- AGF KOREA 2026 물판 계산기 JS (탭 2개, 장바구니도 따로) ----
     goods_js += """
     const AGF = __AGF_DATA__;
-    const agfCart = { bushi: {}, ournotes: {}, bcreative: {} };
+    const agfCart = { bushi: {}, ournotes: {} };
     let agfCur = 'bushi';
 
     function openAgfModal() { agfTab(agfCur); openOverlay('agf-modal'); }
@@ -1387,10 +1375,6 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
                 '1회 결제 4만원 이상 증정 · 결제당 최대 2개(전 5종 랜덤). 2개째 기준은 4만원당 1개로 계산', '개');
             perks += `<div class="ag-perk ${total ? 'hot' : ''}"><div class="pt"><span>특제 쇼핑백</span><b>${total ? 1 : 0}개</b></div>
                 <div class="pd">결제 1회당 1개</div></div>`;
-        } else if (agfCur === 'bcreative') {
-            perks += `<div class="ag-perk"><div class="pt"><span>특제 쇼핑백 · 아크릴 코스터</span></div>
-                <div class="pd">결제 1회당 쇼핑백 1개 · 4만원 이상 코스터 랜덤 1개(최대 2개, 부시로드 부스 D02 수령)</div>
-                <div class="pd">가격 미공개라 계산은 공개 후 반영</div></div>`;
         } else {
             perks += agfPerk('밴드 투명 카드 VOL.1', Math.min(5, Math.floor(total / 50000)), 5, 50000, total,
                 '1회 결제 5만원 이상 증정 · 결제당 최대 5장(전 5종 랜덤, 600장 한정). 5만원당 1장으로 계산', '장');
@@ -1407,7 +1391,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             ${keys.length ? '<button type="button" class="ag-reset" onclick="agfReset()">비우기</button>' : ''}
             <details><summary>구매 규칙</summary><ul>${D.rules.map(r => `<li>${r}</li>`).join('')}</ul>
             <div style="margin-top:6px;color:#999;">출처: ${esc(D.src)}</div></details>`;
-        const main = agfCur === 'bcreative' ? '가격 미공개' : agfCur === 'bushi' ? `추첨 ${Math.min(5, Math.floor(total / 20000))}회` : `카드 ${Math.min(5, Math.floor(total / 50000))}장`;
+        const main = agfCur === 'bushi' ? `추첨 ${Math.min(5, Math.floor(total / 20000))}회` : `카드 ${Math.min(5, Math.floor(total / 50000))}장`;
         document.getElementById('agf-bottom').innerHTML =
             `<span><b>${total.toLocaleString()}원</b> · ${main}</span>
              <button type="button" onclick="document.getElementById('agf-sum').scrollIntoView({behavior:'smooth'})">합계 보기</button>`;
