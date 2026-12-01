@@ -138,7 +138,9 @@ def build_events_data(csv_filename):
             # AGF KOREA 2026 — 부시로드 부스(사인회 추첨) / 아워 노트 부스 물판 계산기
             'has_agf': ('AGF KOREA 2026' in title),
             # 애니플러스 MyGO 콜라보 카페(2026.12~) — 메뉴판형 계산기
-            'has_mgc': ("It's MyGO!!!!!」 콜라보 카페" in title)
+            'has_mgc': ("It's MyGO!!!!!」 콜라보 카페" in title),
+            # 아워 노트 그라떼(한국 animate cafe 3점) — 도안 25종 메뉴판
+            'has_gon': (title == '아워 노트 그라떼')
         })
 
     return events_data
@@ -354,6 +356,31 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             '굿즈 특전은 금액에 따라 추가 증정(예: 12만원 → 포스터 2장·스티커 6장).',
         ],
         'src': '공식 X @ANIPLUS_SHOP 12/1 콜라보 카페 개최 공지',
+    }, ensure_ascii=False)
+
+    # -----------------------------------------------------------
+    # 아워 노트 그라떼 (animate cafe 홍대·잠실롯데·부산, 2026.11.27~12.20) — 한국 공식만 사용
+    # 출처: @animatecafe_kor 11/10·11/26 메뉴판 이미지 (일본 그라떼 공식은 기간·특전이 달라 쓰지 않음)
+    # 메뉴 1점당 브로마이드 1장 랜덤(전 5종)
+    # -----------------------------------------------------------
+    NT = 'assets/gratte_on/thumb/'
+    NS = 'assets/gratte_on/source/'
+    gon_json = json.dumps({
+        'menus': [
+            {'id': 'latte', 'name': '그라떼', 'price': 7000, 'thumb': NT + 'm_latte.jpg',
+             'bases': ['아이스 아메리카노', '아이스 초코라떼', '아이스 딸기라떼', '소다 에이드', '메론 소다']},
+            {'id': 'cookie', 'name': '아이싱 쿠키', 'price': 6500, 'thumb': NT + 'm_cookie.jpg', 'bases': []},
+            {'id': 'ice', 'name': '아이스크림', 'price': 7000, 'thumb': NT + 'm_ice.jpg',
+             'bases': ['바닐라', '초코', '녹차', '딸기', '망고']},
+        ],
+        'bands': [['MyGO!!!!!', 1, '#3f8fd8'], ['Ave Mujica', 6, '#c0305a'], ['무겐다이 뮤타입', 11, '#ff6f9f'],
+                  ['millsage', 16, '#9a72d6'], ['일가 Dumb Rock!', 21, '#f39a2b']],
+        'thumb': NT, 'bromides': [NT + f'b{i}.jpg' for i in range(1, 6)],
+        'imgs': [['메뉴판', NS + 'hd2.jpg'], ['키 비주얼', NS + 'hd1.jpg'], ['쿠키 실물(홍대)', NS + 'hd3.jpg'],
+                 ['쿠키 실물(잠실)', NS + 'js3.jpg'], ['쿠키 실물(부산)', NS + 'bs3.jpg']],
+        'rules': ['메뉴 <b>1점당</b> 브로마이드 1장 랜덤(전 5종).', '특전은 선택 불가, 소진 시 배포 종료.',
+                  '랜덤 특전 특성상 같은 그림이 나올 수 있음.', '내용은 사정에 따라 변경·연기·중지될 수 있음.'],
+        'src': 'animate cafe 공식 X(@animatecafe_kor·_js·_bs) 11/10·11/26 공지',
     }, ensure_ascii=False)
 
     # -----------------------------------------------------------
@@ -593,6 +620,73 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             .mc-bottom b { color:var(--mb); }
             .mc-bottom button { border:none; background:var(--mb); color:#fff; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
         }
+        /* 아워 노트 그라떼 — 메뉴판 (공식 메뉴판 톤: 네이비 + 라벤더 핑크) */
+        #gon-modal { --nv:#454a78; --nv-d:#2f3360; --pk:#f6edf3; --line:#e7dde6; --mute:#8a8599; }
+        .gn-box { width:min(980px,100%); background:#fff; color:#2b2d4a; }
+        .gn-head { display:flex; align-items:center; gap:12px; padding:16px 14px 14px 22px; background:linear-gradient(110deg,#5b63c9 0%,#8f86d4 45%,#d6a6cf 100%); color:#fff; }
+        .gn-head .tt { flex:1; }
+        .gn-head .ey { font:italic 700 0.8rem/1 Georgia,serif; opacity:.9; letter-spacing:.03em; }
+        .gn-head h2 { margin:5px 0 0; font-size:1.15rem; font-weight:900; }
+        .gn-close { width:40px; height:40px; border:none; background:rgba(255,255,255,.22); color:#fff; border-radius:50%; font-size:1rem; cursor:pointer; flex-shrink:0; }
+        .gn-meta { display:flex; flex-wrap:wrap; gap:4px 12px; padding:9px 22px; font-size:0.78rem; color:var(--mute); background:var(--pk); }
+        .gn-meta a { color:var(--nv); cursor:zoom-in; text-decoration:underline; text-underline-offset:2px; }
+        .gn-list { flex:1.5; overflow-y:auto; padding:6px 22px 20px; }
+        .gn-step-t { display:flex; align-items:center; gap:8px; margin:16px 0 10px; font-weight:800; font-size:0.9rem; color:var(--nv-d); }
+        .gn-step-t i { font-style:normal; width:22px; height:22px; border-radius:50%; background:var(--nv); color:#fff; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; }
+        .gn-menus { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+        .gn-menu { border:2px solid var(--line); border-radius:16px; background:#fff; padding:10px 8px 10px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; font:inherit; color:inherit; }
+        .gn-menu img { width:100%; max-width:120px; aspect-ratio:1; object-fit:contain; display:block; margin:0 auto 4px; }
+        .gn-menu .n { font-weight:800; font-size:0.88rem; }
+        .gn-menu .p { font-weight:900; font-size:1.05rem; color:var(--nv); }
+        .gn-menu[aria-pressed=true] { border-color:var(--nv); background:var(--pk); box-shadow:0 0 0 3px rgba(69,74,120,.12); }
+        .gn-bases { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+        .gn-base { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:0.8rem; cursor:pointer; color:#444; }
+        .gn-base[aria-pressed=true] { border-color:var(--nv); background:var(--nv); color:#fff; font-weight:700; }
+        .gn-band { display:flex; align-items:center; gap:8px; margin:14px 0 6px; font-size:0.78rem; font-weight:800; color:var(--bc); }
+        .gn-band::after { content:''; flex:1; height:2px; border-radius:2px; background:var(--bc); opacity:.25; }
+        .gn-designs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+        .gn-d { position:relative; border:none; padding:0; background:none; cursor:pointer; border-radius:50%; aspect-ratio:1; }
+        .gn-d img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--bc); transition:transform .12s; }
+        .gn-d:hover img { transform:scale(1.05); }
+        .gn-d:active img { transform:scale(.95); }
+        .gn-d .q { position:absolute; right:-2px; top:-2px; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:var(--bc); color:#fff; font-size:0.72rem; font-weight:800; display:none; align-items:center; justify-content:center; box-shadow:0 0 0 2px #fff; }
+        .gn-d.on .q { display:flex; }
+        .gn-tip { font-size:0.74rem; color:var(--mute); margin-top:4px; }
+        .gn-sum { flex:1; overflow-y:auto; padding:18px 20px; background:var(--pk); display:flex; flex-direction:column; gap:12px; }
+        .gn-rc { background:#fff; border-radius:14px; padding:12px 14px; border:1px solid var(--line); }
+        .gn-rc h4 { margin:0 0 6px; font-size:0.78rem; color:var(--mute); display:flex; justify-content:space-between; }
+        .gn-line { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:0.8rem; }
+        .gn-line img { width:34px; height:34px; border-radius:50%; flex-shrink:0; }
+        .gn-line .t { flex:1; min-width:0; line-height:1.3; }
+        .gn-line .t small { display:block; color:var(--mute); font-size:0.7rem; }
+        .gn-qty { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; }
+        .gn-qty button { width:28px; height:28px; border:none; background:none; cursor:pointer; font-size:0.95rem; }
+        .gn-qty b { min-width:16px; text-align:center; font-size:0.8rem; }
+        .gn-tot { display:flex; justify-content:space-between; align-items:baseline; padding-top:8px; }
+        .gn-tot b { font-size:1.4rem; font-weight:900; color:var(--nv-d); }
+        .gn-empty { font-size:0.78rem; color:var(--mute); text-align:center; padding:10px 0; }
+        .gn-br { background:#fff; border-radius:14px; padding:12px 14px; border:1px solid var(--line); }
+        .gn-br.hot { border-color:var(--nv); }
+        .gn-br .pt { display:flex; justify-content:space-between; align-items:baseline; font-weight:800; font-size:0.85rem; }
+        .gn-br .pt b { font-size:1.3rem; color:var(--nv); }
+        .gn-br .imgs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:8px; }
+        .gn-br .imgs img { width:100%; aspect-ratio:1.42; object-fit:cover; border-radius:5px; cursor:zoom-in; }
+        .gn-br .pd { font-size:0.72rem; color:var(--mute); margin-top:6px; }
+        .gn-sum details { font-size:0.74rem; color:#666; }
+        .gn-sum summary { cursor:pointer; font-weight:700; color:#555; }
+        .gn-sum details ul { padding-left:16px; margin:6px 0 0; line-height:1.55; }
+        .gn-reset { align-self:flex-start; border:none; background:none; color:var(--mute); font-size:0.75rem; text-decoration:underline; cursor:pointer; padding:0; }
+        .gn-bottom { display:none; }
+        @media (max-width: 768px) {
+            .gn-head { padding:14px 10px 12px 16px; }
+            .gn-meta { padding:8px 16px; }
+            .gn-list { padding:0 16px 12px; flex:none; overflow:visible; }
+            .gn-designs { gap:7px; }
+            .gn-sum { flex:none; overflow:visible; padding:14px 16px 72px; }
+            .gn-bottom { display:flex; position:sticky; bottom:0; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; background:#fff; border-top:1px solid var(--line); font-size:0.84rem; }
+            .gn-bottom b { color:var(--nv); }
+            .gn-bottom button { border:none; background:var(--nv); color:#fff; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
+        }
         /* AGF 2026 물판 계산기 — 흰 바탕 + 강조색 하나(--ag) */
         #agf-modal { --ag:#6d4aff; --ag-soft:#f3f0ff; --line:#ececf1; --mute:#8a8a96; }
         #agf-modal[data-tab=ournotes] { --ag:#d6408f; --ag-soft:#fdf0f6; }
@@ -789,6 +883,20 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     </div>
   </div>
 </div>
+<div id="gon-modal" class="gm-overlay" role="dialog" aria-modal="true" aria-labelledby="gon-modal-title" onclick="if(event.target===this)closeGonModal()">
+  <div class="gm-box gn-box">
+    <div class="gn-head">
+      <div class="tt"><div class="ey">BanG Dream! Our Notes × Gratte</div><h2 id="gon-modal-title">아워 노트 그라떼 메뉴판 · 계산기</h2></div>
+      <button type="button" class="gn-close" aria-label="닫기" onclick="closeGonModal()">✕</button>
+    </div>
+    <div class="gn-meta" id="gon-meta"></div>
+    <div class="gm-body" id="gon-body">
+      <div class="gn-list" id="gon-list"></div>
+      <div class="gn-sum" id="gon-sum"></div>
+      <div class="gn-bottom" id="gon-bottom"></div>
+    </div>
+  </div>
+</div>
 <div id="gm-lightbox" class="gm-lightbox" role="dialog" aria-modal="true" aria-label="원본 이미지 (클릭하거나 ESC로 닫기)" tabindex="-1" onclick="closeLightbox()"><img id="gm-lightbox-img" alt="원본 이미지"></div>
 """
 
@@ -883,7 +991,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
 
     // ---- 모달 공통: 열기/닫기, 포커스, 배경 스크롤 잠금, ESC ----
     let lastFocus = null, lbFocus = null;
-    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal', 'mgc-modal'];
+    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal', 'mgc-modal', 'gon-modal'];
     function syncBodyLock() {
         const anyOpen = OVERLAYS.concat(['gm-lightbox']).some(id => document.getElementById(id).style.display === 'flex');
         document.body.classList.toggle('modal-open', anyOpen);
@@ -1374,7 +1482,77 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
              <button type="button" onclick="document.getElementById('mgc-sum').scrollIntoView({behavior:'smooth'})">영수증 보기</button>`;
     }
     """
+    # ---- 아워 노트 그라떼 메뉴판 JS: 메뉴·베이스 고르고 도안 누르면 담김 ----
+    goods_js += """
+    const GON = __GON_DATA__;
+    const gonCart = {};           // key = menu|base|design → qty
+    let gonMenu = 'latte', gonBase = 0;
+
+    function openGonModal() {
+        document.getElementById('gon-meta').innerHTML =
+            '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.11.27(금) ~ 12.20(일)</span>' +
+            GON.imgs.map(([l, u]) => `<a data-lb="${esc(u)}" tabindex="0" role="button">${esc(l)}</a>`).join('');
+        renderGonList(); openOverlay('gon-modal');
+        document.getElementById('gon-body').scrollTop = 0;
+    }
+    function closeGonModal() { closeOverlay('gon-modal'); }
+    const gonM = id => GON.menus.find(m => m.id === id);
+    const gonBand = n => { let b = GON.bands[0]; GON.bands.forEach(x => { if (n >= x[1]) b = x; }); return b; };
+    const gonImg = n => GON.thumb + 'd' + String(n).padStart(2, '0') + '.jpg';
+
+    function gonPick(id) { gonMenu = id; gonBase = 0; renderGonList(); }
+    function gonPickBase(i) { gonBase = i; renderGonList(); }
+
+    function renderGonList() {
+        const M = gonM(gonMenu);
+        let h = `<div class="gn-step-t"><i>1</i>메뉴 고르기</div><div class="gn-menus">` +
+            GON.menus.map(m => `<button type="button" class="gn-menu" aria-pressed="${m.id === gonMenu}" onclick="gonPick('${m.id}')">
+                <img src="${esc(m.thumb)}" alt=""><div class="n">${esc(m.name)}</div><div class="p">${m.price.toLocaleString()}원</div></button>`).join('') + '</div>';
+        if (M.bases.length) h += `<div class="gn-step-t"><i>2</i>베이스 고르기</div><div class="gn-bases">` +
+            M.bases.map((b, i) => `<button type="button" class="gn-base" aria-pressed="${i === gonBase}" onclick="gonPickBase(${i})">${i + 1}. ${esc(b)}</button>`).join('') + '</div>';
+        h += `<div class="gn-step-t"><i>${M.bases.length ? 3 : 2}</i>도안 눌러서 담기</div><div class="gn-tip">누를 때마다 「${esc(M.name)}${M.bases.length ? ' · ' + esc(M.bases[gonBase]) : ''}」 1개씩 추가</div>`;
+        GON.bands.forEach(([name, st, col]) => {
+            h += `<div class="gn-band" style="--bc:${col}">${esc(name)}</div><div class="gn-designs">`;
+            for (let n = st; n < st + 5; n++) h += `<button type="button" class="gn-d" id="gond-${n}" style="--bc:${col}" aria-label="${esc(name)} 도안 ${n}번 담기" onclick="gonAdd(${n})"><img src="${gonImg(n)}" alt="" loading="lazy"><span class="q"></span></button>`;
+            h += '</div>';
+        });
+        document.getElementById('gon-list').innerHTML = h;
+        renderGon();
+    }
+    function gonAdd(n) { const k = `${gonMenu}|${gonM(gonMenu).bases.length ? gonBase : -1}|${n}`; gonCart[k] = (gonCart[k] || 0) + 1; renderGon(); }
+    function gonQty(k, d) { const v = (gonCart[k] || 0) + d; if (v > 0) gonCart[k] = v; else delete gonCart[k]; renderGon(); }
+    function gonReset() { Object.keys(gonCart).forEach(k => delete gonCart[k]); renderGon(); }
+
+    function renderGon() {
+        const ks = Object.keys(gonCart);
+        let total = 0, count = 0; const perD = {};
+        const lines = ks.map(k => {
+            const [mid, bi, n] = k.split('|'), M = gonM(mid), q = gonCart[k];
+            total += M.price * q; count += q; perD[n] = (perD[n] || 0) + q;
+            const b = +bi >= 0 ? ' · ' + M.bases[+bi] : '';
+            return `<div class="gn-line"><img src="${gonImg(n)}" alt=""><div class="t">${esc(M.name)}<small>${n}번 도안 (${esc(gonBand(+n)[0])})${esc(b)}</small></div>
+                <span class="gn-qty"><button type="button" aria-label="빼기" onclick="gonQty('${k}',-1)">−</button><b>${q}</b><button type="button" aria-label="더하기" onclick="gonQty('${k}',1)">＋</button></span>
+                <span style="min-width:58px;text-align:right">${(M.price * q).toLocaleString()}</span></div>`;
+        }).join('');
+        for (let n = 1; n <= 25; n++) { const el = document.getElementById('gond-' + n); if (!el) continue;
+            el.classList.toggle('on', !!perD[n]); el.querySelector('.q').textContent = perD[n] || ''; }
+        document.getElementById('gon-sum').innerHTML = `
+            <div class="gn-rc"><h4><span>🧾 주문 내역</span><span>${count}점</span></h4>
+                ${lines || '<div class="gn-empty">도안을 눌러 담아보세요</div>'}
+                <div class="gn-tot"><span>합계</span><b>${total.toLocaleString()}원</b></div></div>
+            <div class="gn-br ${count ? 'hot' : ''}"><div class="pt"><span>구매 특전 브로마이드</span><b>${count}장</b></div>
+                <div class="imgs">${GON.bromides.map(u => `<img src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
+                <div class="pd">메뉴 1점당 1장 · 전 5종 랜덤 · 선택 불가</div></div>
+            ${ks.length ? '<button type="button" class="gn-reset" onclick="gonReset()">비우기</button>' : ''}
+            <details><summary>특전 · 안내</summary><ul>${GON.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+            <div style="margin-top:6px;color:#999;">출처: ${esc(GON.src)}</div></details>`;
+        document.getElementById('gon-bottom').innerHTML =
+            `<span><b>${total.toLocaleString()}원</b> · 브로마이드 ${count}장</span>
+             <button type="button" onclick="document.getElementById('gon-sum').scrollIntoView({behavior:'smooth'})">주문 보기</button>`;
+    }
+    """
     goods_js = goods_js.replace('__AGF_DATA__', agf_json)
+    goods_js = goods_js.replace('__GON_DATA__', gon_json)
     goods_js = goods_js.replace('__MGC_DATA__', mgc_json)
     goods_js = goods_js.replace('__CW_DATA__', cw_json)
     goods_js = goods_js.replace('__CG_DATA__', cgf_json)
@@ -2032,6 +2210,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         }}
         if (evt.has_mgc) {{
             goodsBtnHtml = `<button type="button" onclick="openMgcModal()" class="btn-super-main" style="background:linear-gradient(135deg,#2f7fc1,#5aa9e0);">☕ 메뉴판 · 굿즈 · 특전 계산기</button>`;
+        }}
+        if (evt.has_gon) {{
+            goodsBtnHtml = `<button type="button" onclick="openGonModal()" class="btn-super-main" style="background:linear-gradient(110deg,#5b63c9,#8f86d4 50%,#d6a6cf);">🍪 그라떼 메뉴판 · 도안 고르기</button>`;
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
