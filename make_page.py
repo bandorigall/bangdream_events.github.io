@@ -2097,9 +2097,15 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             card.onkeydown = (e) => {{
                 if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); selectEvent(evt.id, 'card'); }}
             }};
+            // 코믹월드 카드는 제목 클릭 시 방갤 글로 이동
+            const gall = evt.title.includes('코믹월드')
+                ? (evt.main_links || []).find(l => (l.url || '').includes('gall.dcinside.com')) : null;
+            const titleHtml = gall
+                ? `<a href="${{esc(gall.url)}}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:underline;">${{esc(evt.title)}}</a>`
+                : esc(evt.title);
             card.innerHTML = `
                 ${{dayBadge(evt)}}
-                <div class="card-title">${{esc(evt.title)}}</div>
+                <div class="card-title">${{titleHtml}}</div>
                 <div class="card-date">🗓️ ${{esc(evt.start)}} ~ ${{esc(evt.end)}}</div>
                 <div class="card-loc">📍 ${{esc(evt.location_text)}}</div>
             `;
