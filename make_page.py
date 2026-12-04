@@ -421,7 +421,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         ag('on_stand', ON, '아크릴 스탠드', 21000, src='bushi_goods2.jpg', note='5종'),
         ag('on_keyholder', ON, '아크릴 키홀더', 10500, src='bushi_goods2.jpg', note='5종'),
         ag('on_namebadge', ON, '아크릴 네임 뱃지', 10000, src='bushi_goods2.jpg', note='5종'),
-        ag('on_clearfile', ON, '클리어 파일', 10000, src='bushi_goods2.jpg'),
+        ag('on_clearfile', ON, '클리어 파일', 10500, src='bushi_goods2.jpg', note='공지 10,000원 → 현장 10,500원'),
         ag('on_block', ON, '트레이딩 아크릴 블록', 7000, 35000, 'bushi_goods2.jpg'),
         ag('on_shikishi', ON, '트레이딩 미니 클리어 색지', 10500, 52500, 'bushi_goods2.jpg'),
         ag('on_holobadge', ON, '트레이딩 홀로그램 캔뱃지', 7000, 70000, 'bushi_goods2.jpg'),
@@ -469,7 +469,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             'src': 'bushiroad.com Bushiroad EXPO 2026 in Korea 부스·스페셜 페이지 + @BushiCreativeKR 12/1 선행판매 리스트 + 현장 가격표(방갤 6752000)',
             'rules': [
                 '물판은 부시로드 크리에이티브가 <b>C01 프레젠스월드 부스(1홀)</b>에서 진행. 추첨 접수·코스터 수령은 <b>부시로드 부스 D02(2홀)</b>.',
-                '선행판매 상품 가격은 12/4 현장 가격표 사진(방갤 6752000) 기준. 합동 라이브 타월은 사진 26장 전수 확인에도 없어 <b>가격 미공개</b>로 둠. Ave Mujica 판초 담요는 첫날 <b>임시 품절</b>(재입고 예정 표기). 같은 계산대 판매로 보고 추첨에 포함(공식 문구로 명시되진 않음).',
+                '선행판매 상품 가격은 12/4 현장 가격표 사진(방갤 6752000) 기준. 아워 노트 클리어 파일은 공식 라인업 10,000원이지만 현장 가격표가 10,500원이라 현장가로 반영(방갤 6752075). 합동 라이브 타월은 사진 26장 전수 확인에도 없어 <b>가격 미공개</b>로 둠. Ave Mujica 판초 담요는 첫날 <b>임시 품절</b>(재입고 예정 표기). 같은 계산대 판매로 보고 추첨에 포함(공식 문구로 명시되진 않음).',
                 'SNS 기대평 이벤트(12/1~12/3): @BushiCreativeKR 팔로우 + 기대 상품 댓글 → Ave Mujica 후드 판초 담요 1명 추첨.',
                 '사인회 추첨은 <b>그날 영수증</b>만 가능(토=아이바 아이나, 일=와타세 유즈키). 영수증 합산 불가.',
                 '당첨(빨간 카드)되면 그 자리에서 추첨 종료, 남은 기회는 사라짐.',
