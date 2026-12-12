@@ -133,6 +133,8 @@ def build_events_data(csv_filename):
             # 코믹월드 335(아워 노트 ZA02 부스)에만 부스 가이드 버튼을 노출
             # (사설 부스 행은 공식 굿즈 데이터와 무관하므로 '아워 노트' 조건으로 배제)
             'has_cw': ('코믹월드 335' in title and '아워 노트' in title),
+            # 코믹월드 WINTER 2026 — 뱅드림 관련 부스 위치 배치도 (comicw.net/map 좌표)
+            'has_cwmap': ('코믹월드 WINTER 2026' in title),
             # 카드 게임 페스티벌 2026 in KOREA — 무겐다이 뮤타입 물판/추첨 계산기
             'has_cgf': ('카드 게임 페스티벌' in title),
             # AGF KOREA 2026 — 부시로드 부스(사인회 추첨) / 아워 노트 부스 물판 계산기
@@ -494,6 +496,19 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # 추가 CSS (일반 문자열 → 중괄호 그대로 사용)
     extra_css = """
         /* ===== 굿즈 계산기 모달 ===== */
+        .cwm-note { padding:10px 16px; font-size:.85rem; color:#555; }
+        .cwm-scroll { overflow:auto; max-height:62vh; border-top:1px solid #eee; border-bottom:1px solid #eee; }
+        .cwm-wrap { position:relative; width:1500px; max-width:none; }
+        .cwm-wrap img { width:100%; display:block; }
+        .cwm-pin { position:absolute; transform:translate(-50%,-100%); background:#e5383b; color:#fff; font-size:12px; font-weight:800; padding:2px 6px; border-radius:6px; white-space:nowrap; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); cursor:pointer; }
+        .cwm-pin::after { content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:5px solid transparent; border-top-color:#e5383b; }
+        .cwm-pin.on { background:#ffb703; color:#000; z-index:5; animation:cwmblink .5s 6 alternate; }
+        @keyframes cwmblink { from { transform:translate(-50%,-100%) scale(1); } to { transform:translate(-50%,-100%) scale(1.5); } }
+        .cwm-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px; padding:12px 16px; }
+        .cwm-item { text-align:left; border:1px solid #d6e4f0; background:#f5f9fd; border-radius:10px; padding:8px 10px; cursor:pointer; font-size:.88rem; }
+        .cwm-item b { color:#1d6fa4; margin-right:6px; }
+        .cwm-item small { display:block; color:#666; margin-top:2px; }
+        .cwm-item a { font-size:.8rem; }
         .gm-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:2000; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
         .gm-box { background:#fff; width:min(820px,100%); max-height:90vh; max-height:calc(100dvh - 16px); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,0.3); }
         .gm-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:linear-gradient(135deg,#ff4081,#ff80ab); color:#fff; font-weight:800; font-size:1.1rem; }
@@ -849,6 +864,19 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     </div>
   </div>
 </div>
+<div id="cwmap-modal" class="gm-overlay" role="dialog" aria-modal="true" aria-labelledby="cwmap-modal-title" onclick="if(event.target===this)closeOverlay('cwmap-modal')">
+  <div class="gm-box" style="width:min(1200px,100%);">
+    <div class="gm-header" style="background:linear-gradient(135deg,#1d6fa4,#4aa3df);">
+      <span id="cwmap-modal-title">🗺️ 코믹월드 WINTER 2026 · 뱅드림 부스 위치</span>
+      <button type="button" class="gm-close" aria-label="닫기" onclick="closeOverlay('cwmap-modal')">✕</button>
+    </div>
+    <div style="overflow:auto;flex:1;">
+      <div class="cwm-note">킨텍스 제1전시장 · 공식 배치도(VER 0.7) 기준, 장르에 뱅드림 관련을 적은 부스 + 갤 홍보 부스. 목록을 누르면 위치가 깜빡입니다. 모두 공식이 아닌 개인(동인) 부스. 출처: <a href="https://comicw.net/map/" target="_blank" rel="noopener">comicw.net/map</a></div>
+      <div class="cwm-scroll" id="cwm-scroll"><div class="cwm-wrap" id="cwm-wrap"><img src="assets/comicw/winter2026_map.jpg" alt="코믹월드 WINTER 2026 배치도" loading="lazy"></div></div>
+      <div class="cwm-list" id="cwm-list"></div>
+    </div>
+  </div>
+</div>
 <div id="cg-modal" class="gm-overlay" role="dialog" aria-modal="true" aria-labelledby="cg-modal-title" onclick="if(event.target===this)closeCgModal()">
   <div class="gm-box cg-box">
     <div class="gm-header cg-header">
@@ -1014,7 +1042,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
 
     // ---- 모달 공통: 열기/닫기, 포커스, 배경 스크롤 잠금, ESC ----
     let lastFocus = null, lbFocus = null;
-    const OVERLAYS = ['goods-modal', 'cw-modal', 'cg-modal', 'agf-modal', 'mgc-modal', 'gon-modal'];
+    const OVERLAYS = ['goods-modal', 'cw-modal', 'cwmap-modal', 'cg-modal', 'agf-modal', 'mgc-modal', 'gon-modal'];
     function syncBodyLock() {
         const anyOpen = OVERLAYS.concat(['gm-lightbox']).some(id => document.getElementById(id).style.display === 'flex');
         document.body.classList.toggle('modal-open', anyOpen);
@@ -1088,6 +1116,34 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     const CW = __CW_DATA__;
     let cwCart = {}, cwMission = {};
 
+    const CWMAP_BOOTHS = [{"no":"BF-75·76","name":"독수리 크림빵집","genre":"아워노트 굿즈","x":62.679,"y":77.451,"gall":6767283},{"no":"BG-07·08","name":"파스텔 걸즈","genre":"뱅드림","x":31.062,"y":75.852,"gall":6742755},{"no":"BK-51·52","name":"악기상점","genre":"걸밴크·봇치·마이고·아베무지카 등","x":52.052,"y":67.174},{"no":"BL-29·30","name":"애니뮤","genre":"대학연합 백합회지(뱅드림 일러 포함)","x":41.509,"y":64.41,"gall":6747921},{"no":"BM-19","name":"걸즈밴드 유니버스","genre":"뱅드림·봇치·케이온·걸밴크","x":36.405,"y":62.774,"gall":6758002},{"no":"CI-07·08","name":"대걸즈밴드시대","genre":"뱅드림·걸밴크","x":21.821,"y":54.327,"gall":6770897},{"no":"CJ-21·22","name":"걸즈밴드붐은온다","genre":"걸밴크·뱅드림·봇치·미쿠","x":23.881,"y":46.873},{"no":"CN-36","name":"신봤다(뽀뽀왕)","genre":"명일방주·뱅드림","x":30.507,"y":39.04,"gall":6770716},{"no":"CR-11","name":"활성산소(써지)","genre":"블루아카·스텔라이브·뱅드림","x":36.992,"y":52.589,"gall":6747966},{"no":"CS-04","name":"블루밍가든","genre":"붕스타·아이엠스타·프리파라·뱅드림","x":38.023,"y":56.312},{"no":"CS-25","name":"빅방-뱅뱅뱅","genre":"명일방주·뱅드림","x":38.023,"y":45.007},{"no":"CT-11","name":"스텔뱅드림이좋아(풀공방)","genre":"뱅드림·스텔라이브","x":40.305,"y":52.622,"gall":6729180}];
+    function openCwmapModal() {
+        const wrap = document.getElementById('cwm-wrap'), list = document.getElementById('cwm-list');
+        if (!list.childElementCount) {
+            CWMAP_BOOTHS.forEach((b, i) => {
+                const pin = document.createElement('div');
+                pin.className = 'cwm-pin'; pin.id = 'cwm-pin-' + i; pin.textContent = b.no.split('·')[0];
+                pin.style.left = b.x + '%'; pin.style.top = b.y + '%'; pin.title = b.no + ' ' + b.name;
+                pin.onclick = () => focusCwmap(i);
+                wrap.appendChild(pin);
+                const it = document.createElement('div');
+                it.className = 'cwm-item'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+                it.innerHTML = '<b>' + b.no + '</b>' + esc(b.name) + '<small>' + esc(b.genre) + '</small>'
+                    + (b.gall ? '<a href="https://gall.dcinside.com/mgallery/board/view/?id=bang_dream&no=' + b.gall + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">갤 홍보글 ↗</a>' : '');
+                it.onclick = () => focusCwmap(i);
+                it.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusCwmap(i); } };
+                list.appendChild(it);
+            });
+        }
+        openOverlay('cwmap-modal');
+    }
+    function focusCwmap(i) {
+        document.querySelectorAll('.cwm-pin.on').forEach(p => p.classList.remove('on'));
+        const pin = document.getElementById('cwm-pin-' + i), sc = document.getElementById('cwm-scroll');
+        void pin.offsetWidth; pin.classList.add('on');
+        sc.scrollTo({ left: pin.offsetLeft - sc.clientWidth / 2, top: pin.offsetTop - sc.clientHeight / 2, behavior: 'smooth' });
+        sc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     function openCwModal() { buildCwModal(); renderCw(); openOverlay('cw-modal'); }
     function closeCwModal() { closeOverlay('cw-modal'); }
 
@@ -2244,6 +2300,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
+        }}
+        if (evt.has_cwmap) {{
+            goodsBtnHtml = `<button type="button" onclick="openCwmapModal()" class="btn-super-main" style="background:linear-gradient(135deg,#1d6fa4,#4aa3df);">🗺️ 뱅드림 부스 위치 배치도</button>`;
         }}
         if (goodsBtnHtml) goodsBtnHtml = `<div class="goods-block">${{goodsBtnHtml}}</div>`;
 
