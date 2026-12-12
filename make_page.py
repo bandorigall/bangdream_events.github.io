@@ -871,7 +871,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
       <button type="button" class="gm-close" aria-label="닫기" onclick="closeOverlay('cwmap-modal')">✕</button>
     </div>
     <div style="overflow:auto;flex:1;">
-      <div class="cwm-note">킨텍스 제1전시장 · 공식 배치도(VER 0.7) 기준, 방갤에 홍보글을 올린 부스만. 목록을 누르면 위치가 깜빡입니다. 모두 공식이 아닌 개인(동인) 부스. 출처: <a href="https://comicw.net/map/" target="_blank" rel="noopener">comicw.net/map</a></div>
+      <div class="cwm-note">킨텍스 제1전시장 · 공식 배치도(VER 0.7) 기준, 방갤 홍보글에 부스 번호가 적힌 부스만. 목록을 누르면 위치가 깜빡입니다. 모두 공식이 아닌 개인(동인) 부스. 출처: <a href="https://comicw.net/map/" target="_blank" rel="noopener">comicw.net/map</a></div>
       <div class="cwm-scroll" id="cwm-scroll"><div class="cwm-wrap" id="cwm-wrap"><img src="assets/comicw/winter2026_map.jpg" alt="코믹월드 WINTER 2026 배치도" loading="lazy"></div></div>
       <div class="cwm-list" id="cwm-list"></div>
     </div>
@@ -1116,7 +1116,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     const CW = __CW_DATA__;
     let cwCart = {}, cwMission = {};
 
-    const CWMAP_BOOTHS = [{"no":"BF-75·76","name":"독수리 크림빵집","genre":"아워노트 굿즈","x":62.679,"y":77.451,"gall":6767283},{"no":"BG-07·08","name":"파스텔 걸즈","genre":"뱅드림","x":31.062,"y":75.852,"gall":6742755},{"no":"BL-29·30","name":"애니뮤","genre":"대학연합 백합회지(뱅드림 일러 포함)","x":41.509,"y":64.41,"gall":6747921},{"no":"BM-19","name":"걸즈밴드 유니버스","genre":"뱅드림·봇치·케이온·걸밴크","x":36.405,"y":62.774,"gall":6758002},{"no":"CI-07·08","name":"대걸즈밴드시대","genre":"뱅드림·걸밴크","x":21.821,"y":54.327,"gall":6770897},{"no":"CN-36","name":"신봤다(뽀뽀왕)","genre":"명일방주·뱅드림","x":30.507,"y":39.04,"gall":6770716},{"no":"CR-11","name":"활성산소(써지)","genre":"블루아카·스텔라이브·뱅드림","x":36.992,"y":52.589,"gall":6747966},{"no":"CT-11","name":"스텔뱅드림이좋아(풀공방)","genre":"뱅드림·스텔라이브","x":40.305,"y":52.622,"gall":6729180}];
+    const CWMAP_BOOTHS = [{"no":"BF-75·76","name":"독수리 크림빵집","genre":"아워노트 굿즈","x":62.679,"y":77.451,"gall":6767283},{"no":"BG-07·08","name":"파스텔 걸즈","genre":"뱅드림","x":31.062,"y":75.852,"gall":6742755},{"no":"BM-19","name":"걸즈밴드 유니버스","genre":"뱅드림·봇치·케이온·걸밴크","x":36.405,"y":62.774,"gall":6758002},{"no":"CI-07·08","name":"대걸즈밴드시대","genre":"뱅드림·걸밴크","x":21.821,"y":54.327,"gall":6770897},{"no":"CN-36","name":"신봤다(뽀뽀왕)","genre":"명일방주·뱅드림","x":30.507,"y":39.04,"gall":6770716},{"no":"CR-11","name":"활성산소(써지)","genre":"블루아카·스텔라이브·뱅드림","x":36.992,"y":52.589,"gall":6747966},{"no":"CT-11","name":"스텔뱅드림이좋아(풀공방)","genre":"뱅드림·스텔라이브","x":40.305,"y":52.622,"gall":6729180}];
     function openCwmapModal() {
         const wrap = document.getElementById('cwm-wrap'), list = document.getElementById('cwm-list');
         if (!list.childElementCount) {
