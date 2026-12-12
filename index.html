@@ -287,9 +287,9 @@
         .cwm-scroll { overflow:auto; max-height:62vh; border-top:1px solid #eee; border-bottom:1px solid #eee; }
         .cwm-wrap { position:relative; width:1500px; max-width:none; }
         .cwm-wrap img { width:100%; display:block; }
-        .cwm-pin { position:absolute; transform:translate(-50%,-100%); background:#e5383b; color:#fff; font-size:12px; font-weight:800; padding:2px 6px; border-radius:6px; white-space:nowrap; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); cursor:pointer; }
+        .cwm-pin { display:none; position:absolute; transform:translate(-50%,-100%); background:#e5383b; color:#fff; font-size:12px; font-weight:800; padding:2px 6px; border-radius:6px; white-space:nowrap; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); cursor:pointer; }
         .cwm-pin::after { content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:5px solid transparent; border-top-color:#e5383b; }
-        .cwm-pin.on { background:#ffb703; color:#000; z-index:5; animation:cwmblink .5s 6 alternate; }
+        .cwm-pin.on { display:block; background:#ffb703; color:#000; z-index:5; animation:cwmblink .5s 6 alternate; }
         @keyframes cwmblink { from { transform:translate(-50%,-100%) scale(1); } to { transform:translate(-50%,-100%) scale(1.5); } }
         .cwm-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px; padding:12px 16px; }
         .cwm-item { text-align:left; border:1px solid #d6e4f0; background:#f5f9fd; border-radius:10px; padding:8px 10px; cursor:pointer; font-size:.88rem; }
@@ -622,7 +622,7 @@
         <div id="card-list"></div>
     </div>
     <div class="footer-credits">
-        데이터 업데이트: 2026.12.12 15:30:47<br>
+        데이터 업데이트: 2026.12.12 15:31:43<br>
         (접속일 기준 지난 행사는 숨김 처리됨)<br>
         made by Bangbung Kim
     </div>
@@ -1759,7 +1759,7 @@
     </div>
     <div style="overflow:auto;flex:1;">
       <div class="cwm-note">킨텍스 제1전시장 · 공식 배치도(VER 0.7) 기준, 방갤 홍보글에 부스 번호가 적힌 부스만. 목록을 누르면 위치가 깜빡입니다. 모두 공식이 아닌 개인(동인) 부스. 출처: <a href="https://comicw.net/map/" target="_blank" rel="noopener">comicw.net/map</a></div>
-      <div class="cwm-scroll" id="cwm-scroll"><div class="cwm-wrap" id="cwm-wrap"><img src="assets/comicw/winter2026_map.jpg" alt="코믹월드 WINTER 2026 배치도" loading="lazy"></div></div>
+      <div class="cwm-scroll" id="cwm-scroll"><div class="cwm-wrap" id="cwm-wrap"><img src="assets/comicw/winter2026_map_pins.jpg" alt="코믹월드 WINTER 2026 배치도" loading="lazy"></div></div>
       <div class="cwm-list" id="cwm-list"></div>
     </div>
   </div>
