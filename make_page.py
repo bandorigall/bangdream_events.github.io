@@ -399,7 +399,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         'ey': 'Ave Mujica prima aurora × Gratte', 'title': '무지카 그라떼 메뉴판 · 계산기',
         'meta': '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.12.26(토) ~ 2027.1.24(일)</span>',
         'perk': {'label': '스페셜 특전 일러스트 카드', 'per': 15000,
-                 'desc': '그라떼 구매 금액 15,000원당 1장 · 전 5종 랜덤 · 선택 불가'},
+                 'desc': '그라떼 구매 금액 15,000원당 1장 · 전 5종 랜덤 · 선택 불가', 'tall': True},
         'addon': {'name': '랜덤 아크릴 코스터', 'price': 7500, 'imgs': [AT + f'k{i:02d}.jpg' for i in range(1, 11)],
                   'desc': '메뉴 1개당 +7,500원으로 1개 구매 가능 · 전 10종 랜덤 · 선택 불가'},
         'menus': [
@@ -745,6 +745,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         .gn-br .imgs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:8px; }
         .gn-br .imgs img { width:100%; aspect-ratio:1.42; object-fit:cover; border-radius:5px; cursor:zoom-in; }
         .gn-br .pd { font-size:0.72rem; color:var(--mute); margin-top:6px; }
+    .gn-br .imgs img.tall { aspect-ratio:0.7; object-fit:contain; background:#f4eef2; }
+    .gn-br .imgs img.round { aspect-ratio:1; object-fit:contain; }
+    .gn-br .pd span { white-space:nowrap; }
         .gn-sum details { font-size:0.74rem; color:#666; }
         .gn-sum summary { cursor:pointer; font-weight:700; color:#555; }
         .gn-sum details ul { padding-left:16px; margin:6px 0 0; line-height:1.55; }
@@ -1657,21 +1660,22 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         }).join('');
         for (let n = 1; n <= 30; n++) { const el = document.getElementById('gond-' + n); if (!el) continue;
             el.classList.toggle('on', !!perD[n]); el.querySelector('.q').textContent = perD[n] || ''; }
+        const segs = s => s.split(' · ').map(x => `<span>${esc(x)}</span>`).join(' · ');
         const A = GON.addon;
         if (A) { gonAddon = Math.min(gonAddon, count); total += A.price * gonAddon; }
         const perkN = GON.perk.per === 'menu' ? count : Math.floor(latteSum / GON.perk.per);
         const addonHtml = A ? `<div class="gn-br ${gonAddon ? 'hot' : ''}"><div class="pt"><span>유상 특전 · ${esc(A.name)}</span>
                 <span class="gn-qty"><button type="button" aria-label="빼기" onclick="gonAddonQty(-1)">−</button><b>${gonAddon}</b><button type="button" aria-label="더하기" onclick="gonAddonQty(1)">＋</button></span></div>
-                <div class="imgs">${A.imgs.map(u => `<img src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
-                <div class="pd">${esc(A.desc)} · 지금 최대 ${count}개 · ${(A.price * gonAddon).toLocaleString()}원</div></div>` : '';
+                <div class="imgs">${A.imgs.map(u => `<img class="round" src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
+                <div class="pd">${segs(A.desc + ' · 지금 최대 ' + count + '개 · ' + (A.price * gonAddon).toLocaleString() + '원')}</div></div>` : '';
         document.getElementById('gon-sum').innerHTML = `
             <div class="gn-rc"><h4><span>🧾 주문 내역</span><span>${count}점</span></h4>
                 ${lines || '<div class="gn-empty">도안을 눌러 담아보세요</div>'}
                 ${A && gonAddon ? `<div class="gn-line"><div class="t">${esc(A.name)}<small>유상 특전</small></div><span>×${gonAddon}</span><span style="min-width:58px;text-align:right">${(A.price * gonAddon).toLocaleString()}</span></div>` : ''}
                 <div class="gn-tot"><span>합계</span><b>${total.toLocaleString()}원</b></div></div>
             <div class="gn-br ${perkN ? 'hot' : ''}"><div class="pt"><span>${esc(GON.perk.label)}</span><b>${perkN}장</b></div>
-                <div class="imgs">${GON.bromides.map(u => `<img src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
-                <div class="pd">${esc(GON.perk.desc)}${GON.perk.per === 'menu' ? '' : ` · 그라떼 ${latteSum.toLocaleString()}원`}</div></div>
+                <div class="imgs">${GON.bromides.map(u => `<img class="${GON.perk.tall ? 'tall' : ''}" src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
+                <div class="pd">${segs(GON.perk.desc + (GON.perk.per === 'menu' ? '' : ' · 지금 그라떼 ' + latteSum.toLocaleString() + '원'))}</div></div>
             ${addonHtml}
             ${ks.length ? '<button type="button" class="gn-reset" onclick="gonReset()">비우기</button>' : ''}
             <details><summary>특전 · 안내</summary><ul>${GON.rules.map(r => `<li>${r}</li>`).join('')}</ul>
