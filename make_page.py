@@ -142,7 +142,9 @@ def build_events_data(csv_filename):
             # 애니플러스 MyGO 콜라보 카페(2026.12~) — 메뉴판형 계산기
             'has_mgc': ("It's MyGO!!!!!」 콜라보 카페" in title),
             # 아워 노트 그라떼(한국 animate cafe 3점) — 도안 25종 메뉴판
-            'has_gon': (title == '아워 노트 그라떼')
+            # 무지카 극장판 그라떼(2026.12.26~) — 같은 메뉴판 모달, 데이터만 'am'
+            'has_gon': ('on' if title == '아워 노트 그라떼' else
+                        'am' if ('prima aurora' in title and '그라떼' in title) else '')
         })
 
     return events_data
@@ -367,7 +369,10 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # -----------------------------------------------------------
     NT = 'assets/gratte_on/thumb/'
     NS = 'assets/gratte_on/source/'
-    gon_json = json.dumps({
+    gon_on = {
+        'ey': 'BanG Dream! Our Notes × Gratte', 'title': '아워 노트 그라떼 메뉴판 · 계산기',
+        'meta': '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.11.27(금) ~ 12.20(일)</span>',
+        'perk': {'label': '구매 특전 브로마이드', 'per': 'menu', 'desc': '메뉴 1점당 1장 · 전 5종 랜덤 · 선택 불가'},
         'menus': [
             {'id': 'latte', 'name': '그라떼', 'price': 7000, 'thumb': NT + 'm_latte.jpg',
              'bases': ['아이스 아메리카노', '아이스 초코라떼', '아이스 딸기라떼', '소다 에이드', '메론 소다']},
@@ -383,7 +388,37 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         'rules': ['메뉴 <b>1점당</b> 브로마이드 1장 랜덤(전 5종).', '특전은 선택 불가, 소진 시 배포 종료.',
                   '랜덤 특전 특성상 같은 그림이 나올 수 있음.', '내용은 사정에 따라 변경·연기·중지될 수 있음.'],
         'src': 'animate cafe 공식 X(@animatecafe_kor·_js·_bs) 11/10·11/26 공지',
-    }, ensure_ascii=False)
+    }
+
+    # 영화 Ave Mujica prima aurora 그라떼 (animate cafe 홍대·잠실롯데·부산, 2026.12.26~2027.1.24)
+    # 출처: @animatecafe_js 12/22 공지 이미지 3장(키 비주얼·메뉴판·스페셜 특전)
+    # 특전 = 그라떼 구매 금액 15,000원당 일러스트 카드 1장(전 5종) / 유상: 메뉴 1개당 +7,500원 아크릴 코스터(전 10종)
+    AT = 'assets/gratte_am/thumb/'
+    AS = 'assets/gratte_am/source/'
+    gon_am = {
+        'ey': 'Ave Mujica prima aurora × Gratte', 'title': '무지카 그라떼 메뉴판 · 계산기',
+        'meta': '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.12.26(토) ~ 2027.1.24(일)</span>',
+        'perk': {'label': '스페셜 특전 일러스트 카드', 'per': 15000,
+                 'desc': '그라떼 구매 금액 15,000원당 1장 · 전 5종 랜덤 · 선택 불가'},
+        'addon': {'name': '랜덤 아크릴 코스터', 'price': 7500, 'imgs': [AT + f'k{i:02d}.jpg' for i in range(1, 11)],
+                  'desc': '메뉴 1개당 +7,500원으로 1개 구매 가능 · 전 10종 랜덤 · 선택 불가'},
+        'menus': [
+            {'id': 'latte', 'name': '그라떼', 'price': 7000, 'thumb': AT + 'm_latte.jpg',
+             'bases': ['아이스 아메리카노', '아이스 초코라떼', '아이스 딸기라떼', '소다 에이드', '메론 소다']},
+            {'id': 'cookie', 'name': '아이싱 쿠키', 'price': 6500, 'thumb': AT + 'm_cookie.jpg', 'bases': []},
+            {'id': 'ice', 'name': '아이스크림', 'price': 7000, 'thumb': AT + 'm_ice.jpg',
+             'bases': ['바닐라', '초코', '녹차', '딸기', '망고']},
+        ],
+        'bands': [['Ave Mujica 도안', 1, '#8c1d3a', 10]],
+        'thumb': AT, 'bromides': [AT + f'c{i}.jpg' for i in range(1, 6)],
+        'imgs': [['메뉴판', AS + 'hd2.jpg'], ['스페셜 특전', AS + 'hd3.jpg'], ['키 비주얼', AS + 'hd1.jpg']],
+        'rules': ['그라떼 구매 금액 <b>15,000원당</b> 일러스트 카드 1장 랜덤(전 5종).',
+                  '유상 특전: 메뉴 1개당 +7,500원으로 랜덤 아크릴 코스터 1개(전 10종).',
+                  '아이싱 쿠키는 일일 한정 수량.', '특전은 선택 불가, 소진 시 종료.', '매장 상황에 따라 정리권 안내·구매 제한이 있을 수 있음.',
+                  '내용은 사정에 따라 변경·연기·중지될 수 있음.'],
+        'src': 'animate cafe 잠실롯데점 공식 X(@animatecafe_js) 12/22 공지',
+    }
+    gon_json = json.dumps({'on': gon_on, 'am': gon_am}, ensure_ascii=False)
 
     # -----------------------------------------------------------
     # AGF KOREA 2026 · 물판 계산기 (부스 2곳, 계산대·특전이 따로)
@@ -1563,13 +1598,18 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     """
     # ---- 아워 노트 그라떼 메뉴판 JS: 메뉴·베이스 고르고 도안 누르면 담김 ----
     goods_js += """
-    const GON = __GON_DATA__;
+    const GONS = __GON_DATA__;
+    let GON = GONS.on, gonKey = 'on', gonAddon = 0;
     const gonCart = {};           // key = menu|base|design → qty
     let gonMenu = 'latte', gonBase = 0;
 
-    function openGonModal() {
-        document.getElementById('gon-meta').innerHTML =
-            '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.11.27(금) ~ 12.20(일)</span>' +
+    function openGonModal(key) {
+        key = key || 'on';
+        if (key !== gonKey) { gonKey = key; GON = GONS[key]; gonMenu = 'latte'; gonBase = 0; gonAddon = 0;
+            Object.keys(gonCart).forEach(k => delete gonCart[k]); }
+        document.querySelector('#gon-modal .ey').textContent = GON.ey;
+        document.getElementById('gon-modal-title').textContent = GON.title;
+        document.getElementById('gon-meta').innerHTML = GON.meta +
             GON.imgs.map(([l, u]) => `<a data-lb="${esc(u)}" tabindex="0" role="button">${esc(l)}</a>`).join('');
         renderGonList(); openOverlay('gon-modal');
         document.getElementById('gon-body').scrollTop = 0;
@@ -1590,9 +1630,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         if (M.bases.length) h += `<div class="gn-step-t"><i>2</i>베이스 고르기</div><div class="gn-bases">` +
             M.bases.map((b, i) => `<button type="button" class="gn-base" aria-pressed="${i === gonBase}" onclick="gonPickBase(${i})">${i + 1}. ${esc(b)}</button>`).join('') + '</div>';
         h += `<div class="gn-step-t"><i>${M.bases.length ? 3 : 2}</i>도안 눌러서 담기</div><div class="gn-tip">누를 때마다 「${esc(M.name)}${M.bases.length ? ' · ' + esc(M.bases[gonBase]) : ''}」 1개씩 추가</div>`;
-        GON.bands.forEach(([name, st, col]) => {
+        GON.bands.forEach(([name, st, col, cnt]) => {
             h += `<div class="gn-band" style="--bc:${col}">${esc(name)}</div><div class="gn-designs">`;
-            for (let n = st; n < st + 5; n++) h += `<button type="button" class="gn-d" id="gond-${n}" style="--bc:${col}" aria-label="${esc(name)} 도안 ${n}번 담기" onclick="gonAdd(${n})"><img src="${gonImg(n)}" alt="" loading="lazy"><span class="q"></span></button>`;
+            for (let n = st; n < st + (cnt || 5); n++) h += `<button type="button" class="gn-d" id="gond-${n}" style="--bc:${col}" aria-label="${esc(name)} 도안 ${n}번 담기" onclick="gonAdd(${n})"><img src="${gonImg(n)}" alt="" loading="lazy"><span class="q"></span></button>`;
             h += '</div>';
         });
         document.getElementById('gon-list').innerHTML = h;
@@ -1600,33 +1640,44 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     }
     function gonAdd(n) { const k = `${gonMenu}|${gonM(gonMenu).bases.length ? gonBase : -1}|${n}`; gonCart[k] = (gonCart[k] || 0) + 1; renderGon(); }
     function gonQty(k, d) { const v = (gonCart[k] || 0) + d; if (v > 0) gonCart[k] = v; else delete gonCart[k]; renderGon(); }
-    function gonReset() { Object.keys(gonCart).forEach(k => delete gonCart[k]); renderGon(); }
+    function gonReset() { Object.keys(gonCart).forEach(k => delete gonCart[k]); gonAddon = 0; renderGon(); }
+    function gonAddonQty(d) { gonAddon = Math.max(0, gonAddon + d); renderGon(); }
 
     function renderGon() {
         const ks = Object.keys(gonCart);
-        let total = 0, count = 0; const perD = {};
+        let total = 0, count = 0, latteSum = 0; const perD = {};
         const lines = ks.map(k => {
             const [mid, bi, n] = k.split('|'), M = gonM(mid), q = gonCart[k];
             total += M.price * q; count += q; perD[n] = (perD[n] || 0) + q;
+            if (mid === 'latte') latteSum += M.price * q;
             const b = +bi >= 0 ? ' · ' + M.bases[+bi] : '';
             return `<div class="gn-line"><img src="${gonImg(n)}" alt=""><div class="t">${esc(M.name)}<small>${n}번 도안 (${esc(gonBand(+n)[0])})${esc(b)}</small></div>
                 <span class="gn-qty"><button type="button" aria-label="빼기" onclick="gonQty('${k}',-1)">−</button><b>${q}</b><button type="button" aria-label="더하기" onclick="gonQty('${k}',1)">＋</button></span>
                 <span style="min-width:58px;text-align:right">${(M.price * q).toLocaleString()}</span></div>`;
         }).join('');
-        for (let n = 1; n <= 25; n++) { const el = document.getElementById('gond-' + n); if (!el) continue;
+        for (let n = 1; n <= 30; n++) { const el = document.getElementById('gond-' + n); if (!el) continue;
             el.classList.toggle('on', !!perD[n]); el.querySelector('.q').textContent = perD[n] || ''; }
+        const A = GON.addon;
+        if (A) { gonAddon = Math.min(gonAddon, count); total += A.price * gonAddon; }
+        const perkN = GON.perk.per === 'menu' ? count : Math.floor(latteSum / GON.perk.per);
+        const addonHtml = A ? `<div class="gn-br ${gonAddon ? 'hot' : ''}"><div class="pt"><span>유상 특전 · ${esc(A.name)}</span>
+                <span class="gn-qty"><button type="button" aria-label="빼기" onclick="gonAddonQty(-1)">−</button><b>${gonAddon}</b><button type="button" aria-label="더하기" onclick="gonAddonQty(1)">＋</button></span></div>
+                <div class="imgs">${A.imgs.map(u => `<img src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
+                <div class="pd">${esc(A.desc)} · 지금 최대 ${count}개 · ${(A.price * gonAddon).toLocaleString()}원</div></div>` : '';
         document.getElementById('gon-sum').innerHTML = `
             <div class="gn-rc"><h4><span>🧾 주문 내역</span><span>${count}점</span></h4>
                 ${lines || '<div class="gn-empty">도안을 눌러 담아보세요</div>'}
+                ${A && gonAddon ? `<div class="gn-line"><div class="t">${esc(A.name)}<small>유상 특전</small></div><span>×${gonAddon}</span><span style="min-width:58px;text-align:right">${(A.price * gonAddon).toLocaleString()}</span></div>` : ''}
                 <div class="gn-tot"><span>합계</span><b>${total.toLocaleString()}원</b></div></div>
-            <div class="gn-br ${count ? 'hot' : ''}"><div class="pt"><span>구매 특전 브로마이드</span><b>${count}장</b></div>
+            <div class="gn-br ${perkN ? 'hot' : ''}"><div class="pt"><span>${esc(GON.perk.label)}</span><b>${perkN}장</b></div>
                 <div class="imgs">${GON.bromides.map(u => `<img src="${esc(u)}" data-lb="${esc(u)}" tabindex="0" role="button" alt="">`).join('')}</div>
-                <div class="pd">메뉴 1점당 1장 · 전 5종 랜덤 · 선택 불가</div></div>
+                <div class="pd">${esc(GON.perk.desc)}${GON.perk.per === 'menu' ? '' : ` · 그라떼 ${latteSum.toLocaleString()}원`}</div></div>
+            ${addonHtml}
             ${ks.length ? '<button type="button" class="gn-reset" onclick="gonReset()">비우기</button>' : ''}
             <details><summary>특전 · 안내</summary><ul>${GON.rules.map(r => `<li>${r}</li>`).join('')}</ul>
             <div style="margin-top:6px;color:#999;">출처: ${esc(GON.src)}</div></details>`;
         document.getElementById('gon-bottom').innerHTML =
-            `<span><b>${total.toLocaleString()}원</b> · 브로마이드 ${count}장</span>
+            `<span><b>${total.toLocaleString()}원</b> · ${GON.perk.per === 'menu' ? '브로마이드' : '카드'} ${perkN}장</span>
              <button type="button" onclick="document.getElementById('gon-sum').scrollIntoView({behavior:'smooth'})">주문 보기</button>`;
     }
     """
@@ -2296,7 +2347,9 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             goodsBtnHtml = `<button type="button" onclick="openMgcModal()" class="btn-super-main" style="background:linear-gradient(135deg,#2f7fc1,#5aa9e0);">☕ 메뉴판 · 굿즈 · 특전 계산기</button>`;
         }}
         if (evt.has_gon) {{
-            goodsBtnHtml = `<button type="button" onclick="openGonModal()" class="btn-super-main" style="background:linear-gradient(110deg,#5b63c9,#8f86d4 50%,#d6a6cf);">🍪 그라떼 메뉴판 · 도안 고르기</button>`;
+            goodsBtnHtml = evt.has_gon === 'am'
+                ? `<button type="button" onclick="openGonModal('am')" class="btn-super-main" style="background:linear-gradient(110deg,#4a0f22,#8c1d3a 50%,#c08a4a);">🍪 그라떼 메뉴판 · 도안 고르기</button>`
+                : `<button type="button" onclick="openGonModal('on')" class="btn-super-main" style="background:linear-gradient(110deg,#5b63c9,#8f86d4 50%,#d6a6cf);">🍪 그라떼 메뉴판 · 도안 고르기</button>`;
         }}
         if (evt.has_cw) {{
             goodsBtnHtml = `<button type="button" onclick="openCwModal()" class="btn-super-main" style="background:linear-gradient(135deg,#6a5cff,#c07bff 55%,#ff8ad1);">🎪 부스 굿즈 · 현장 이벤트 가이드 (ZA02)</button>`;
