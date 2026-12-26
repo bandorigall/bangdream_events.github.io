@@ -395,7 +395,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # 특전 = 그라떼 구매 금액 15,000원당 일러스트 카드 1장(전 5종) / 유상: 메뉴 1개당 +7,500원 아크릴 코스터(전 10종)
     AT = 'assets/gratte_am/thumb/'
     AS = 'assets/gratte_am/source/'
-    AV = '?v=20261226c'  # 썸네일 교체 시 올림(같은 파일명이라 브라우저·CDN 캐시가 옛 그림을 줌)
+    AV = '?v=20261226f'  # 썸네일 교체 시 올림(같은 파일명이라 브라우저·CDN 캐시가 옛 그림을 줌)
     gon_am = {
         'ey': 'Ave Mujica prima aurora × Gratte', 'title': '무지카 그라떼 메뉴판 · 계산기',
         'meta': '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.12.26(토) ~ 2027.1.24(일)</span>',
