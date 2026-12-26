@@ -708,7 +708,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         .gn-step-t i { font-style:normal; width:22px; height:22px; border-radius:50%; background:var(--nv); color:#fff; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; }
         .gn-menus { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
         .gn-menu { border:2px solid var(--line); border-radius:16px; background:#fff; padding:10px 8px 10px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; font:inherit; color:inherit; }
-        .gn-menu img { width:100%; max-width:120px; aspect-ratio:1; object-fit:contain; display:block; margin:0 auto 4px; }
+        .gn-menu img { width:100%; max-width:120px; aspect-ratio:1; object-fit:contain; display:block; margin:0 auto 4px; mix-blend-mode:multiply; }
         .gn-menu .n { font-weight:800; font-size:0.88rem; }
         .gn-menu .p { font-weight:900; font-size:1.05rem; color:var(--nv); }
         .gn-menu[aria-pressed=true] { border-color:var(--nv); background:var(--pk); box-shadow:0 0 0 3px rgba(69,74,120,.12); }
