@@ -395,22 +395,23 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     # 특전 = 그라떼 구매 금액 15,000원당 일러스트 카드 1장(전 5종) / 유상: 메뉴 1개당 +7,500원 아크릴 코스터(전 10종)
     AT = 'assets/gratte_am/thumb/'
     AS = 'assets/gratte_am/source/'
+    AV = '?v=20261226c'  # 썸네일 교체 시 올림(같은 파일명이라 브라우저·CDN 캐시가 옛 그림을 줌)
     gon_am = {
         'ey': 'Ave Mujica prima aurora × Gratte', 'title': '무지카 그라떼 메뉴판 · 계산기',
         'meta': '<span>📍 animate cafe 홍대 · 잠실롯데 · 부산</span><span>2026.12.26(토) ~ 2027.1.24(일)</span>',
         'perk': {'label': '스페셜 특전 일러스트 카드', 'per': 15000,
                  'desc': '그라떼 구매 금액 15,000원당 1장 · 전 5종 랜덤 · 선택 불가', 'tall': True},
-        'addon': {'name': '랜덤 아크릴 코스터', 'price': 7500, 'imgs': [AT + f'k{i:02d}.jpg' for i in range(1, 11)],
+        'addon': {'name': '랜덤 아크릴 코스터', 'price': 7500, 'imgs': [AT + f'k{i:02d}.jpg' + AV for i in range(1, 11)],
                   'desc': '메뉴 1개당 +7,500원으로 1개 구매 가능 · 전 10종 랜덤 · 선택 불가'},
         'menus': [
-            {'id': 'latte', 'name': '그라떼', 'price': 7000, 'thumb': AT + 'm_latte.jpg',
+            {'id': 'latte', 'name': '그라떼', 'price': 7000, 'thumb': AT + 'm_latte.jpg' + AV,
              'bases': ['아이스 아메리카노', '아이스 초코라떼', '아이스 딸기라떼', '소다 에이드', '메론 소다']},
-            {'id': 'cookie', 'name': '아이싱 쿠키', 'price': 6500, 'thumb': AT + 'm_cookie.jpg', 'bases': []},
-            {'id': 'ice', 'name': '아이스크림', 'price': 7000, 'thumb': AT + 'm_ice.jpg',
+            {'id': 'cookie', 'name': '아이싱 쿠키', 'price': 6500, 'thumb': AT + 'm_cookie.jpg' + AV, 'bases': []},
+            {'id': 'ice', 'name': '아이스크림', 'price': 7000, 'thumb': AT + 'm_ice.jpg' + AV,
              'bases': ['바닐라', '초코', '녹차', '딸기', '망고']},
         ],
         'bands': [['Ave Mujica 도안', 1, '#8c1d3a', 10]],
-        'thumb': AT, 'bromides': [AT + f'c{i}.jpg' for i in range(1, 6)],
+        'thumb': AT, 'ver': AV, 'bromides': [AT + f'c{i}.jpg' + AV for i in range(1, 6)],
         'imgs': [['메뉴판', AS + 'hd2.jpg'], ['스페셜 특전', AS + 'hd3.jpg'], ['키 비주얼', AS + 'hd1.jpg']],
         'rules': ['그라떼 구매 금액 <b>15,000원당</b> 일러스트 카드 1장 랜덤(전 5종).',
                   '유상 특전: 메뉴 1개당 +7,500원으로 랜덤 아크릴 코스터 1개(전 10종).',
@@ -1620,7 +1621,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     function closeGonModal() { closeOverlay('gon-modal'); }
     const gonM = id => GON.menus.find(m => m.id === id);
     const gonBand = n => { let b = GON.bands[0]; GON.bands.forEach(x => { if (n >= x[1]) b = x; }); return b; };
-    const gonImg = n => GON.thumb + 'd' + String(n).padStart(2, '0') + '.jpg';
+    const gonImg = n => GON.thumb + 'd' + String(n).padStart(2, '0') + '.jpg' + (GON.ver || '');
 
     function gonPick(id) { gonMenu = id; gonBase = 0; renderGonList(); }
     function gonPickBase(i) { gonBase = i; renderGonList(); }
