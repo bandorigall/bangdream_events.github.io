@@ -625,7 +625,7 @@
         <div id="card-list"></div>
     </div>
     <div class="footer-credits">
-        데이터 업데이트: 2026.12.27 18:26:54<br>
+        데이터 업데이트: 2026.12.27 18:30:20<br>
         (접속일 기준 지난 행사는 숨김 처리됨)<br>
         made by Bangbung Kim
     </div>
@@ -1607,14 +1607,16 @@
                  [100000, '필립스 보풀제거기'], [70000, '바세린 로션 1L 또는 캡슐세제'], [30000, '액체세제']];
     function mgcDelight(sum) {
         const hit = DLT.find(([p]) => sum >= p), next = [...DLT].reverse().find(([p]) => sum < p);
-        const now = hit ? `현재 합산 <b>${sum.toLocaleString()}원</b> → <b>${hit[1]}</b> (${hit[0] / 10000}만원↑ 단계)` : `합산 3만원부터 받을 수 있어요`;
-        const nx = next ? ` · ${next[1]}까지 ${(next[0] - sum).toLocaleString()}원` : '';
-        return `<div style="border:1px dashed #c9a227;background:#fffbea;border-radius:10px;padding:10px 12px;font-size:0.8rem;line-height:1.55;color:#5a4a12;">
-            <div style="font-weight:700;margin-bottom:2px;">🎁 (참고) 합정 건물 사은품 행사<span style="display:block;font-weight:400;font-size:0.74rem;color:#8a6d00;">12/19~12/31 · 합정점만 해당</span></div>
-            <div>${now}${nx}</div>
-            <div style="margin-top:4px;color:#a0421c;font-weight:700;">⚠ 조기 품절 가능 — 12/27 오후 3만원 세제·7만원 캡슐세제 품절 후기 있음. 남은 사은품은 현장에서 확인하세요.</div>
-            <div style="margin-top:2px;color:#777;">콜라보 카페 특전이 아닌 딜라이트스퀘어 자체 행사 · 2차 상가동·교보 영수증 합산(1차 상가동 제외) · 사은품은 1개만 · 13:00~20:00 2차 상가 지급 장소 ·
-                <a href="https://gall.dcinside.com/mgallery/board/view/?id=bang_dream&no=6805452" target="_blank" rel="noopener" style="color:#8a6d00;">포스터 사진(방갤)</a></div></div>`;
+        const lo = hit ? hit[0] : 0, bar = next ? Math.round((sum - lo) / (next[0] - lo) * 100) : 100;
+        const sub = next ? `${next[1]}까지 ${(next[0] - sum).toLocaleString()}원` : '최고 단계';
+        return `<div class="mc-rc"><h4><span>🎁 (참고) 합정 건물 사은품</span><span>12/19~12/31</span></h4>
+            <div class="mc-perks"><div class="mc-pk ${hit ? 'hot' : ''}" style="grid-template-columns:1fr auto;">
+                <div class="t">${hit ? esc(hit[1]) : '3만원부터 증정'}<small>카페+굿즈 합산 ${sum.toLocaleString()}원 · ${sub}</small>
+                <div class="mc-bar"><i style="width:${bar}%"></i></div></div>
+                <b style="font-size:0.85rem;">${hit ? hit[0] / 10000 + '만원↑' : '-'}</b></div></div>
+            <div style="margin-top:8px;padding:6px 9px;border-radius:8px;background:#fdecea;color:#b3261e;font-size:0.78rem;font-weight:700;">⚠ 조기 품절 가능 · 12/27 오후 3만원 세제·7만원 캡슐세제 품절 후기 · 재고는 현장 확인</div>
+            <div style="margin-top:6px;color:#888;font-size:0.72rem;line-height:1.5;">콜라보 카페 특전이 아닌 딜라이트스퀘어 자체 행사 · 합정점만 · 2차 상가동·교보 영수증 합산(1차 상가동 제외) · 사은품 1개 · 13:00~20:00 2차 상가 지급 장소 ·
+                <a href="https://gall.dcinside.com/mgallery/board/view/?id=bang_dream&no=6805452" target="_blank" rel="noopener" style="color:inherit;">포스터 사진(방갤)</a></div></div>`;
     }
 
     function renderMgc() {
