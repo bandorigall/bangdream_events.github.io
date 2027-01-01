@@ -1924,6 +1924,18 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         /* .info-area 가 flex column 이라 flex:none 이 없으면 카드가 찌부러진다 */
         .note-text, .note-sec {{ flex: 0 0 auto; }}
         .note-sec {{ margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #ffe08a; background: #fffdf5; }}
+        /* 장소별 안내 버튼(비고 【@장소번호|제목|사진】) : 누르면 사진·상세 위치가 펼쳐짐 */
+        .spot {{ flex: 0 0 auto; margin-bottom: 10px; border: 1px solid #ffb3cf; border-radius: 10px; overflow: hidden; background: #fff; }}
+        .spot-btn {{ width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border: 0; background: #fff2f7; color: #c2185b; font: inherit; font-size: 0.92rem; font-weight: 700; text-align: left; cursor: pointer; word-break: keep-all; }}
+        .spot-btn:hover {{ background: #ffe4ee; }}
+        .spot-btn:focus-visible {{ outline: 3px solid #1a73e8; outline-offset: -3px; }}
+        .spot-arrow {{ flex: none; transition: transform .2s; }}
+        .spot-btn[aria-expanded="true"] .spot-arrow {{ transform: rotate(180deg); }}
+        .spot-body {{ padding: 10px 12px 2px; }}
+        .spot-photo {{ display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }}
+        .spot-photo img {{ display: block; width: 100%; height: auto; border-radius: 8px; }}
+        .spot-body ul {{ margin: 10px 0; padding-left: 18px; }}
+        .spot-body li {{ font-size: 0.86rem; line-height: 1.55; color: #444; margin-bottom: 4px; word-break: keep-all; overflow-wrap: anywhere; }}
         .note-sec > h4 {{
             margin: 0; padding: 7px 12px; font-size: 0.86rem; font-weight: 700;
             background: #ffe9a8; color: #7a5b00; letter-spacing: -0.2px;
@@ -2240,7 +2252,8 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
     // 비고가 "【머리말】 …" 형태면 머리말 단위 카드 + 항목 리스트로 쪼갠다.
     // (양일 개최 행사의 토/일 구분용. 해당 포맷이 아니면 기존 한 덩어리 표시 유지)
     function formatNote(note) {{
-        const chunks = note.split('◆◆').map(s => s.trim()).filter(Boolean);
+        const chunks = note.split('◆◆').map(s => s.trim()).filter(s => s && !s.startsWith('【@'));
+        if (!chunks.length) return '';
         const secs = [];
         chunks.forEach(chunk => {{
             const m = chunk.match(/^【(.+?)】\s*([\s\S]*)$/);
@@ -2277,6 +2290,21 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             return `<div class="note-sec${{cls}}"><h4>${{head}}</h4><ul>${{items}}</ul></div>`;
         }}).join('');
     }}
+
+    // 장소 안내 버튼: 펼치면 다른 장소는 접고 지도를 그 장소로 이동
+    document.addEventListener('click', e => {{
+        const b = e.target.closest('.spot-btn');
+        if (!b) return;
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        document.querySelectorAll('.spot-btn').forEach(x => {{
+            const on = x === b && open;
+            x.setAttribute('aria-expanded', on);
+            document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+        }});
+        const t = currentEvt && currentEvt.map_targets[+b.dataset.spot];
+        if (open) b.parentElement.scrollIntoView({{ block: 'start' }});  // 위 장소가 접히며 밀리는 것 방지
+        if (open && t && t.lat && t.lng) zoomToLocation(t.lat, t.lng);
+    }});
 
     // 카드 목록 안에서 해당 카드가 보이도록
     function revealCard(card) {{
@@ -2342,8 +2370,15 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
         const panel = document.getElementById('info-panel');
 
         // 지도 버튼 (맨 아래)
-        let btnsHtml = '';
+        let btnsHtml = '', spotHtml = '';
+        const spots = {{}};
+        (evt.note || '').split('◆◆').forEach(c => {{
+            const m = c.trim().match(/^【@(\d+)\|([^|】]+)\|([^】]+)】\s*([\s\S]*)$/);
+            if (m) spots[m[1]] = {{ title: m[2], img: m[3], items: m[4].split(/\s\/\s/).map(x => x.trim()).filter(Boolean) }};
+        }});
         evt.map_targets.forEach((target, ti) => {{
+            const outer = btnsHtml;
+            btnsHtml = '';
             if (target.lat && target.lng) {{
                 btnsHtml += `<button type="button" class="btn btn-zoom" data-tidx="${{ti}}"><span>📍 ${{esc(target.name)}} 지도에서 보기</span></button>`;
             }}
@@ -2352,6 +2387,15 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             }}
             if (target.k_link) {{
                 btnsHtml += `<a href="${{safeUrl(target.k_link)}}" ${{EXT}} class="btn btn-kakao"><span>K 카카오맵 (${{esc(target.name)}})</span> <span aria-hidden="true">➚</span></a>`;
+            }}
+            const sp = spots[ti];
+            if (sp) {{
+                spotHtml += `<div class="spot"><button type="button" class="spot-btn" data-spot="${{ti}}" aria-expanded="false" aria-controls="spot-${{ti}}"><span>📍 ${{esc(sp.title)}}</span><span class="spot-arrow" aria-hidden="true">▼</span></button>`
+                    + `<div class="spot-body" id="spot-${{ti}}" hidden><button type="button" class="spot-photo" data-lb="${{esc(sp.img)}}" aria-label="${{esc(sp.title)}} 사진 크게 보기"><img src="${{esc(sp.img)}}" alt="${{esc(sp.title)}}" loading="lazy"></button>`
+                    + `<ul>${{sp.items.map(x => `<li>${{esc(x)}}</li>`).join('')}}</ul><div class="btn-group">${{btnsHtml}}</div></div></div>`;
+                btnsHtml = outer;
+            }} else {{
+                btnsHtml = outer + btnsHtml;
             }}
         }});
         if (btnsHtml) btnsHtml = `<div class="btn-group">${{btnsHtml}}</div>`;
@@ -2418,6 +2462,7 @@ def generate_final_page(korea_csv, overseas_csv, output_filename):
             <div class="panel-meta">🗓️ ${{esc(dateTxt)}}<br>📍 ${{esc(evt.location_text)}}</div>
             ${{goodsBtnHtml}}
             ${{linkBlock}}
+            ${{spotHtml}}
             ${{noteHtml}}
             ${{btnsHtml}}
             ${{refBlock}}
